@@ -14,6 +14,19 @@ Mục tiêu của wiki là lưu trữ tập trung các ghi chú nghiên cứu k�
 | [Khảo sát MDM thương mại](MDM-Commercial-Comparison) | So sánh Scalefusion, Hexnode và Esper kèm định vị đề tài | Khảo sát giải pháp MDM hiện có |
 | [Danh mục tài liệu tham khảo](References) | Danh mục IEEE và BibTeX | Toàn báo cáo |
 
+## Tổng quan công nghệ
+
+Các trang dưới đây tóm tắt nền tảng công nghệ mà hệ thống sử dụng, làm cơ sở cho chương Tổng quan công nghệ của báo cáo.
+
+| Trang | Nội dung |
+|---|---|
+| [Android Management API](Tech-Android-Management-API) | Mô hình EMM của Google, dùng làm tham chiếu (đề tài không sử dụng trực tiếp) |
+| [Android DevicePolicyManager](Tech-Android-DevicePolicyManager) | API quản trị mức hệ điều hành và chế độ Device Owner |
+| [AWS Lambda](Tech-AWS-Lambda) | Nền tảng tính toán không máy chủ cho ba service |
+| [AWS AppSync](Tech-AWS-AppSync) | Dịch vụ GraphQL quản lý cho Admin Console |
+| [Amazon SQS](Tech-Amazon-SQS) | Hàng đợi tin nhắn và topology hai hàng đợi |
+| [Firebase Cloud Messaging](Tech-Firebase-Cloud-Messaging) | Đẩy thông báo theo mô hình push kết hợp pull |
+
 ## Trạng thái nguồn
 
 Cập nhật ngày 29/05/2026.

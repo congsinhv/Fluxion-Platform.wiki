@@ -8,6 +8,15 @@ Nghiên cứu tài liệu
 - [Tuncay: Permissions Evolution](Paper-Tuncay-Android-Permissions-Evolution)
 - [Almarhabi: BYOD Smart Contract](Paper-Almarhabi-BYOD-Smart-Contract-Security)
 
+Tổng quan công nghệ
+
+- [Android Management API](Tech-Android-Management-API)
+- [Android DevicePolicyManager](Tech-Android-DevicePolicyManager)
+- [AWS Lambda](Tech-AWS-Lambda)
+- [AWS AppSync](Tech-AWS-AppSync)
+- [Amazon SQS](Tech-Amazon-SQS)
+- [Firebase Cloud Messaging](Tech-Firebase-Cloud-Messaging)
+
 Khảo sát
 
 - [MDM thương mại](MDM-Commercial-Comparison)
