@@ -64,7 +64,7 @@ Hệ thống quản lý vòng đời thiết bị theo hai nghiệp vụ là qu�
 NFR-P1: Độ trễ truyền lệnh đầu cuối qua FCM đặt mục tiêu không quá ba giây. NFR-P2: Chu kỳ checkin do máy chủ điều khiển, 60 giây khi có lệnh chờ và 3600 giây khi nhàn rỗi, nhằm cân bằng giữa độ trễ và tiêu thụ pin. NFR-P3: Truy vấn danh sách dùng phân trang con trỏ với giới hạn mặc định 50 và tối đa 200 bản ghi mỗi trang.
 
 ### 3.2 Bảo mật
-NFR-S1: Tài khoản quản trị do quản trị viên tạo, tính năng tự đăng ký bị tắt. NFR-S2: Khóa API của từng thiết bị chỉ lưu dưới dạng băm SHA-256, bản rõ chỉ trả về một lần khi enroll. NFR-S3: Truy cập API quản trị được xác thực bằng Cognito JWT, thời hạn access token một giờ và refresh token ba mươi ngày. NFR-S4: Thông tin nhạy cảm như credential cơ sở dữ liệu, khóa Firebase và khóa DPC dùng chung được quản lý qua Secrets Manager. NFR-S5: Web Admin Console áp dụng Content Security Policy chặt nhằm giảm rủi ro XSS đối với JWT lưu trong localStorage. NFR-S6: Dịch vụ checkin áp dụng giới hạn tần suất theo từng thiết bị, từ chối các checkin đến nhanh hơn khoảng cách tối thiểu cấu hình được (mặc định một giây, tương ứng tối đa khoảng sáu mươi checkin mỗi phút trên mỗi thiết bị), trả về mã 429 khi vượt ngưỡng.
+NFR-S1: Tài khoản quản trị do quản trị viên tạo, tính năng tự đăng ký bị tắt. NFR-S2: Khóa API của từng thiết bị chỉ lưu dưới dạng băm SHA-256, bản rõ chỉ trả về một lần khi enroll. NFR-S3: Truy cập API quản trị được xác thực bằng Cognito JWT, thời hạn access token một giờ và refresh token ba mươi ngày. NFR-S4: Thông tin nhạy cảm như credential cơ sở dữ liệu, khóa Firebase và khóa DPC dùng chung được quản lý qua Secrets Manager. NFR-S5: Web Admin Console áp dụng Content Security Policy chặt nhằm giảm rủi ro XSS đối với JWT lưu trong localStorage. NFR-S6 (sau MVP): Giới hạn tần suất checkin theo từng thiết bị được xác định là một yêu cầu bảo mật cần thiết nhưng được hoãn sang sau MVP. Một bản thử nghiệm dùng giới hạn khoảng cách tối thiểu đã bị loại bỏ vì nó từ chối nhầm các checkin hợp lệ đến liên tiếp, do thiết bị thường pull lệnh rồi ack ngay sau khi thực thi. Phương án đúng cần cho phép các burst ngắn nhưng chặn flood kéo dài, dự kiến dùng bộ đếm theo cửa sổ thời gian lưu ở cơ sở dữ liệu hoặc throttling ở tầng API Gateway.
 
 ### 3.3 Độ tin cậy và nhất quán
 NFR-R1: Mỗi thiết bị chỉ cho phép một hành động trong tiến trình tại một thời điểm thông qua khóa ở tầng cơ sở dữ liệu. NFR-R2: Việc xác nhận lệnh tại checkin là idempotent nhờ theo dõi command_id. NFR-R3: Hệ thống dùng hai hàng đợi SQS tách biệt để tránh tình huống một Event Source Mapping không khớp xóa mất message trước khi ESM khớp xử lý. NFR-R4: Message thất bại quá ba lần được chuyển sang Dead Letter Queue, thời gian lưu trữ DLQ là mười bốn ngày.
@@ -83,7 +83,7 @@ Phần này chốt phạm vi MVP, đối chiếu với mục Phạm vi của đ�
 
 **Should have (nên có, đã thiết kế nhưng chưa đưa vào bản demo):** provisioning không chạm qua QR Code; chứng thực tính toàn vẹn ứng dụng qua Play Integrity.
 
-**Could have (có thể có, để lại sau MVP):** cập nhật thời gian thực qua GraphQL subscription thay cho polling; chế độ tối cho giao diện; thao tác hàng loạt và nhóm thiết bị.
+**Could have (có thể có, để lại sau MVP):** cập nhật thời gian thực qua GraphQL subscription thay cho polling; chế độ tối cho giao diện; thao tác hàng loạt và nhóm thiết bị; giới hạn tần suất checkin theo từng thiết bị bằng bộ đếm theo cửa sổ thời gian.
 
 **Won't have (không nằm trong phạm vi):** đa tổ chức (multi-tenant); hỗ trợ iOS; quản lý hồ sơ VPN hoặc Wi-Fi; pipeline CI/CD tự động; bộ kiểm thử end-to-end tự động (chỉ có script lifecycle-test chạy với stack đã triển khai); mỗi tổ chức một dự án Firebase riêng.
 
@@ -95,4 +95,4 @@ Trong quá trình đối chiếu đặc tả với mã nguồn, ba điểm chên
 
 2. Về vị trí cơ sở dữ liệu: cấu hình hiện tại đặt RDS ở subnet công khai cho môi trường phát triển, còn thiết kế mục tiêu là subnet riêng tư. Báo cáo sẽ nêu rõ đây là chênh lệch có chủ đích giữa thiết kế production (subnet riêng tư, truy cập qua bastion) và cấu hình demo (subnet công khai cho thuận tiện phát triển).
 
-3. Về giới hạn tần suất: dịch vụ checkin trước đây chưa có rate limit tường minh. Đã bổ sung giới hạn theo từng thiết bị ở tầng ứng dụng (xem NFR-S6), từ chối các checkin đến quá nhanh và trả về mã 429.
+3. Về giới hạn tần suất: dịch vụ checkin chưa có rate limit tường minh. Một bản thử nghiệm dùng giới hạn khoảng cách tối thiểu đã bị loại bỏ vì nó từ chối nhầm các checkin hợp lệ liên tiếp khi thiết bị pull lệnh rồi ack ngay. Rate limit được hoãn sang sau MVP và sẽ làm lại bằng bộ đếm theo cửa sổ thời gian cho phép burst (xem NFR-S6).
