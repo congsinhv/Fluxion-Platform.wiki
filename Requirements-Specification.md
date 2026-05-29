@@ -64,7 +64,7 @@ Hệ thống quản lý vòng đời thiết bị theo hai nghiệp vụ là qu�
 NFR-P1: Độ trễ truyền lệnh đầu cuối qua FCM đặt mục tiêu không quá ba giây. NFR-P2: Chu kỳ checkin do máy chủ điều khiển, 60 giây khi có lệnh chờ và 3600 giây khi nhàn rỗi, nhằm cân bằng giữa độ trễ và tiêu thụ pin. NFR-P3: Truy vấn danh sách dùng phân trang con trỏ với giới hạn mặc định 50 và tối đa 200 bản ghi mỗi trang.
 
 ### 3.2 Bảo mật
-NFR-S1: Tài khoản quản trị do quản trị viên tạo, tính năng tự đăng ký bị tắt. NFR-S2: Khóa API của từng thiết bị chỉ lưu dưới dạng băm SHA-256, bản rõ chỉ trả về một lần khi enroll. NFR-S3: Truy cập API quản trị được xác thực bằng Cognito JWT, thời hạn access token một giờ và refresh token ba mươi ngày. NFR-S4: Thông tin nhạy cảm như credential cơ sở dữ liệu, khóa Firebase và khóa DPC dùng chung được quản lý qua Secrets Manager. NFR-S5: Web Admin Console áp dụng Content Security Policy chặt nhằm giảm rủi ro XSS đối với JWT lưu trong localStorage.
+NFR-S1: Tài khoản quản trị do quản trị viên tạo, tính năng tự đăng ký bị tắt. NFR-S2: Khóa API của từng thiết bị chỉ lưu dưới dạng băm SHA-256, bản rõ chỉ trả về một lần khi enroll. NFR-S3: Truy cập API quản trị được xác thực bằng Cognito JWT, thời hạn access token một giờ và refresh token ba mươi ngày. NFR-S4: Thông tin nhạy cảm như credential cơ sở dữ liệu, khóa Firebase và khóa DPC dùng chung được quản lý qua Secrets Manager. NFR-S5: Web Admin Console áp dụng Content Security Policy chặt nhằm giảm rủi ro XSS đối với JWT lưu trong localStorage. NFR-S6: Dịch vụ checkin áp dụng giới hạn tần suất theo từng thiết bị, từ chối các checkin đến nhanh hơn khoảng cách tối thiểu cấu hình được (mặc định một giây, tương ứng tối đa khoảng sáu mươi checkin mỗi phút trên mỗi thiết bị), trả về mã 429 khi vượt ngưỡng.
 
 ### 3.3 Độ tin cậy và nhất quán
 NFR-R1: Mỗi thiết bị chỉ cho phép một hành động trong tiến trình tại một thời điểm thông qua khóa ở tầng cơ sở dữ liệu. NFR-R2: Việc xác nhận lệnh tại checkin là idempotent nhờ theo dõi command_id. NFR-R3: Hệ thống dùng hai hàng đợi SQS tách biệt để tránh tình huống một Event Source Mapping không khớp xóa mất message trước khi ESM khớp xử lý. NFR-R4: Message thất bại quá ba lần được chuyển sang Dead Letter Queue, thời gian lưu trữ DLQ là mười bốn ngày.
@@ -87,12 +87,12 @@ Phần này chốt phạm vi MVP, đối chiếu với mục Phạm vi của đ�
 
 **Won't have (không nằm trong phạm vi):** đa tổ chức (multi-tenant); hỗ trợ iOS; quản lý hồ sơ VPN hoặc Wi-Fi; pipeline CI/CD tự động; bộ kiểm thử end-to-end tự động (chỉ có script lifecycle-test chạy với stack đã triển khai); mỗi tổ chức một dự án Firebase riêng.
 
-## 5. Ghi chú khớp với hiện trạng và câu hỏi mở
+## 5. Các điểm đã thống nhất giữa đặc tả và hiện trạng
 
-Trong quá trình đối chiếu đặc tả với mã nguồn, ghi nhận một số điểm cần thống nhất:
+Trong quá trình đối chiếu đặc tả với mã nguồn, ba điểm chênh lệch đã được phát hiện và xử lý như sau:
 
-1. Đề cương nêu hệ thống hỗ trợ thiết bị từ Android 9 (API 28) trở lên, nhưng cấu hình build hiện tại của ứng dụng đặt minSdk là 24 (Android 7). Cần thống nhất bằng cách nâng minSdk lên 28 cho khớp đề cương, hoặc điều chỉnh phát biểu trong đề cương.
+1. Về phiên bản Android tối thiểu: đề cương nêu hệ thống hỗ trợ thiết bị từ Android 9 (API 28) trở lên, trong khi cấu hình build trước đây đặt minSdk là 24. Đã thống nhất bằng cách nâng minSdk lên 28 cho khớp đề cương.
 
-2. Đề cương mô tả cơ sở dữ liệu RDS đặt trong subnet riêng tư, trong khi cấu hình hiện tại để ở subnet công khai cho môi trường phát triển. Đây là chênh lệch giữa thiết kế mục tiêu và cấu hình demo, cần nêu rõ trong báo cáo.
+2. Về vị trí cơ sở dữ liệu: cấu hình hiện tại đặt RDS ở subnet công khai cho môi trường phát triển, còn thiết kế mục tiêu là subnet riêng tư. Báo cáo sẽ nêu rõ đây là chênh lệch có chủ đích giữa thiết kế production (subnet riêng tư, truy cập qua bastion) và cấu hình demo (subnet công khai cho thuận tiện phát triển).
 
-3. Tại thời điểm khảo sát, dịch vụ checkin chưa có cơ chế giới hạn tần suất (rate limit) tường minh. Nếu đề cương hoặc báo cáo cam kết về rate limit thì cần bổ sung, hoặc nêu rõ đây là hạng mục sau MVP.
+3. Về giới hạn tần suất: dịch vụ checkin trước đây chưa có rate limit tường minh. Đã bổ sung giới hạn theo từng thiết bị ở tầng ứng dụng (xem NFR-S6), từ chối các checkin đến quá nhanh và trả về mã 429.
