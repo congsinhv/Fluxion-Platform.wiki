@@ -17,6 +17,10 @@ Tổng quan công nghệ
 - [Amazon SQS](Tech-Amazon-SQS)
 - [Firebase Cloud Messaging](Tech-Firebase-Cloud-Messaging)
 
+Đặc tả và phân tích
+
+- [Đặc tả yêu cầu hệ thống](Requirements-Specification)
+
 Khảo sát
 
 - [MDM thương mại](MDM-Commercial-Comparison)

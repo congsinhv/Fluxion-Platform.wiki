@@ -27,6 +27,12 @@ Các trang dưới đây tóm tắt nền tảng công nghệ mà hệ thống s
 | [Amazon SQS](Tech-Amazon-SQS) | Hàng đợi tin nhắn và topology hai hàng đợi |
 | [Firebase Cloud Messaging](Tech-Firebase-Cloud-Messaging) | Đẩy thông báo theo mô hình push kết hợp pull |
 
+## Đặc tả và phân tích (Tuần 3)
+
+| Trang | Nội dung | Phục vụ mục báo cáo |
+|---|---|---|
+| [Đặc tả yêu cầu hệ thống](Requirements-Specification) | Yêu cầu chức năng, phi chức năng, MoSCoW, rút từ codebase đã build | Phân tích yêu cầu (2.2.1) và Phạm vi |
+
 ## Trạng thái nguồn
 
 Cập nhật ngày 29/05/2026.
