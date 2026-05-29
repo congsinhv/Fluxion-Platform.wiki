@@ -11,6 +11,8 @@ Mục tiêu của wiki là lưu trữ tập trung các ghi chú nghiên cứu k�
 | [Sutter: Dynamic Security Analysis on Android](Paper-Sutter-Dynamic-Security-Analysis-Android) | Tổng quan hệ thống về phân tích động trên Android, làm nền tảng cho bối cảnh an toàn ở mức thời gian chạy | Cơ sở lý thuyết, an toàn Android |
 | [Tuncay: Android Permissions Evolution](Paper-Tuncay-Android-Permissions-Evolution) | Quá trình tiến hóa mô hình cấp quyền Android, các tấn công và khuyến nghị | Cơ sở lý thuyết, Android DPC và Device Owner |
 | [Almarhabi: Smart Contract BYOD Framework](Paper-Almarhabi-BYOD-Smart-Contract-Security) | Khung bảo mật BYOD dựa trên hợp đồng thông minh, dùng làm tham chiếu đối sánh | Cơ sở lý thuyết, các khung bảo mật MDM |
+| [Jin: GraphQL vs REST trên Serverless](Paper-Jin-GraphQL-vs-REST-Serverless) | So sánh hiệu năng và chi phí GraphQL với REST trên serverless | Cơ sở lý thuyết, GraphQL và AppSync |
+| [Urnikienė: PostgreSQL vs MongoDB](Paper-Urnikiene-PostgreSQL-vs-MongoDB) | So sánh hiệu năng đọc PostgreSQL với MongoDB | Cơ sở lý thuyết, PostgreSQL |
 | [Khảo sát MDM thương mại](MDM-Commercial-Comparison) | So sánh Scalefusion, Hexnode và Esper kèm định vị đề tài | Khảo sát giải pháp MDM hiện có |
 | [Danh mục tài liệu tham khảo](References) | Danh mục IEEE và BibTeX | Toàn báo cáo |
 

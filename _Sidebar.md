@@ -7,6 +7,8 @@ Nghiên cứu tài liệu
 - [Sutter: Dynamic Security Analysis](Paper-Sutter-Dynamic-Security-Analysis-Android)
 - [Tuncay: Permissions Evolution](Paper-Tuncay-Android-Permissions-Evolution)
 - [Almarhabi: BYOD Smart Contract](Paper-Almarhabi-BYOD-Smart-Contract-Security)
+- [Jin: GraphQL vs REST](Paper-Jin-GraphQL-vs-REST-Serverless)
+- [Urnikienė: PostgreSQL vs MongoDB](Paper-Urnikiene-PostgreSQL-vs-MongoDB)
 
 Tổng quan công nghệ
 

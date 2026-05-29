@@ -14,6 +14,14 @@ Nơi công bố là tạp chí IEEE Security and Privacy, không phải hội ng
 
 Tác giả đúng là Almarhabi. Đề cương ghi "Tijani và cộng sự" là sai và cần sửa lại.
 
+## Paper bổ sung (tuần 3, cho Chương 2)
+
+[4] R. Jin, R. Cordingly, D. Zhao, and W. Lloyd, "GraphQL vs. REST: A performance and cost investigation for serverless applications," in *Proc. 10th Int. Workshop on Serverless Computing (WOSC)*, 2024, pp. 37-42, doi: 10.1145/3702634.3702956.
+
+[5] J. Urnikienė, V. Steponavičienė, and S. Atanasov, "Comparative read performance analysis of PostgreSQL and MongoDB in e-commerce: An empirical study of filtering and analytical queries," *Big Data and Cognitive Computing*, vol. 10, no. 2, art. 66, 2026, doi: 10.3390/bdcc10020066.
+
+Tác giả đầu là Urnikienė. Phiếu công việc ghi "Atanasov" (tác giả thứ ba) là không chuẩn.
+
 ## Nguồn khảo sát thị trường
 
 Danh sách URL chính thức của Scalefusion, Hexnode và Esper kèm ngày truy cập được liệt kê trong mục Nguồn tham khảo của trang [Khảo sát MDM thương mại](MDM-Commercial-Comparison).
@@ -53,5 +61,25 @@ Nội dung dưới đây có thể sao chép trực tiếp vào tệp references
   volume  = {105},
   pages   = {598--612},
   doi     = {10.1016/j.aej.2024.08.024}
+}
+
+@inproceedings{Jin2024GraphQLREST,
+  author    = {Jin, Runjie and Cordingly, Robert and Zhao, Dongfang and Lloyd, Wes},
+  title     = {{GraphQL} vs. {REST}: A Performance and Cost Investigation for Serverless Applications},
+  booktitle = {Proceedings of the 10th International Workshop on Serverless Computing (WOSC)},
+  year      = {2024},
+  pages     = {37--42},
+  doi       = {10.1145/3702634.3702956}
+}
+
+@article{Urnikiene2026PostgresMongo,
+  author  = {Urnikien{\.e}, Jovita and Steponavi{\v{c}}ien{\.e}, Vaida and Atanasov, Svetoslav},
+  title   = {Comparative Read Performance Analysis of {PostgreSQL} and {MongoDB} in E-Commerce: An Empirical Study of Filtering and Analytical Queries},
+  journal = {Big Data and Cognitive Computing},
+  year    = {2026},
+  volume  = {10},
+  number  = {2},
+  pages   = {66},
+  doi     = {10.3390/bdcc10020066}
 }
 ```
