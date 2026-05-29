@@ -1,1 +1,27 @@
-Welcome to the Fluxion-Platform wiki!
+# Fluxion Platform: Knowledge Base
+
+Wiki tổng hợp kết quả nghiên cứu tài liệu và danh mục tham khảo cho đồ án tốt nghiệp "Thiết kế và xây dựng hệ thống quản lý vòng đời thiết bị di động trên nền tảng đám mây sử dụng kiến trúc hướng sự kiện" (Design and Implementation of a Cloud-Native Event-Driven Mobile Device Management System).
+
+Mục tiêu của wiki là lưu trữ tập trung các ghi chú nghiên cứu kèm nguồn trích dẫn theo chuẩn IEEE, phục vụ cho quá trình viết báo cáo mà không phải tra cứu lại từ đầu.
+
+## Nghiên cứu tài liệu
+
+| Trang | Nội dung | Phục vụ mục báo cáo |
+|---|---|---|
+| [Sutter: Dynamic Security Analysis on Android](Paper-Sutter-Dynamic-Security-Analysis-Android) | Tổng quan hệ thống về phân tích động trên Android, làm nền tảng cho bối cảnh an toàn ở mức thời gian chạy | Cơ sở lý thuyết, an toàn Android |
+| [Tuncay: Android Permissions Evolution](Paper-Tuncay-Android-Permissions-Evolution) | Quá trình tiến hóa mô hình cấp quyền Android, các tấn công và khuyến nghị | Cơ sở lý thuyết, Android DPC và Device Owner |
+| [Almarhabi: Smart Contract BYOD Framework](Paper-Almarhabi-BYOD-Smart-Contract-Security) | Khung bảo mật BYOD dựa trên hợp đồng thông minh, dùng làm tham chiếu đối sánh | Cơ sở lý thuyết, các khung bảo mật MDM |
+| [Khảo sát MDM thương mại](MDM-Commercial-Comparison) | So sánh Scalefusion, Hexnode và Esper kèm định vị đề tài | Khảo sát giải pháp MDM hiện có |
+| [Danh mục tài liệu tham khảo](References) | Danh mục IEEE và BibTeX | Toàn báo cáo |
+
+## Trạng thái nguồn
+
+Cập nhật ngày 29/05/2026.
+
+Metadata thư mục của ba bài báo học thuật đã được kiểm chứng qua Crossref, bao gồm tác giả, nơi công bố, tập, số trang và DOI. Toàn văn của cả ba bài phần lớn nằm sau cơ chế truy cập của nhà xuất bản, do đó các ghi chú hiện được tổng hợp từ phần abstract và metadata; cần lấy toàn văn qua thư viện trường trước khi sử dụng làm nguồn chính.
+
+Trong quá trình kiểm chứng đã phát hiện một sai sót về trích dẫn. Bài báo về BYOD được đề cương ghi tác giả là "Tijani và cộng sự", nhưng tác giả thực tế là Khalid A. Almarhabi. Danh mục tài liệu tham khảo trong báo cáo cần được sửa lại cho đúng.
+
+## Liên kết kế hoạch
+
+Phiếu công việc tuần 2: [Research và Đọc tài liệu](https://github.com/congsinhv/Fluxion-Platform/issues/2)
