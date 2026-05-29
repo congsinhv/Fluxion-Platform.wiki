@@ -4,23 +4,29 @@
 
 G. S. Tuncay, "Android permissions: Evolution, attacks, and best practices," *IEEE Security & Privacy*, vol. 22, no. 6, pp. 40-49, Nov. 2024, doi: 10.1109/MSEC.2024.3461629.
 
-Metadata đã được kiểm chứng qua Crossref ngày 29/05/2026. Cần lưu ý rằng nguồn là tạp chí *IEEE Security & Privacy* (một ấn phẩm định kỳ của IEEE), không phải hội nghị IEEE Symposium on Security and Privacy. Hai nơi công bố này khác nhau và cần ghi đúng trong danh mục tài liệu tham khảo.
+Metadata đã được kiểm chứng qua Crossref, và nội dung dưới đây được đối chiếu với bản toàn văn do tác giả tự lưu trữ theo giấy phép Creative Commons Attribution 4.0, truy cập ngày 29/05/2026. Tác giả công tác tại Google.
+
+Cần lưu ý rằng nơi công bố là tạp chí *IEEE Security & Privacy* (một ấn phẩm định kỳ của IEEE Computer Society), không phải hội nghị IEEE Symposium on Security and Privacy. Hai nơi công bố này khác nhau và cần ghi đúng trong danh mục tài liệu tham khảo.
 
 ## Tóm tắt nội dung
 
-Bài báo phân tích quá trình tiến hóa của mô hình cấp quyền (permission model) trên Android qua các phiên bản hệ điều hành. Tác giả trình bày lý do đằng sau những thay đổi quan trọng, đáng chú ý là bước chuyển từ mô hình cấp quyền tại thời điểm cài đặt (install-time) sang mô hình cấp quyền tại thời điểm chạy (runtime permission) được giới thiệu từ Android 6.0. Sự thay đổi này nhằm cân bằng giữa nhu cầu chức năng của ứng dụng và quyền riêng tư của người dùng.
+Bài báo nghiên cứu quá trình tiến hóa của mô hình cấp quyền (permission model) trên Android, giải thích lý do đằng sau các thay đổi quan trọng và công bố hai lỗ hổng an toàn liên quan đến quyền, đồng thời đưa ra khuyến nghị thực hành cho lập trình viên. Tác giả mô tả mô hình cấp quyền như một giao thức an toàn nền tảng đang vận hành trên hàng tỷ thiết bị Android.
 
-Tác giả cũng công bố hai vấn đề an toàn liên quan đến quyền. Vấn đề thứ nhất nằm ở cách Android xử lý quyền tùy biến (custom permission) do ứng dụng tự khai báo, vốn có thể bị lợi dụng để leo thang đặc quyền. Vấn đề thứ hai liên quan đến khả năng hạ cấp phiên bản nhằm vượt qua các ràng buộc của cơ chế lưu trữ theo phạm vi (Scoped Storage). Phần cuối bài báo đưa ra một số khuyến nghị thực hành cho lập trình viên, bao gồm việc xin quyền tại thời điểm chạy, rà soát kỹ các quyền tùy biến và kiểm thử trên nhiều mức API khác nhau.
+Theo bài báo, quyền của Android điều tiết việc truy cập tới dữ liệu nhạy cảm của người dùng như danh bạ và vị trí, tới tài nguyên thiết bị như camera và micro, và tới các hành động quan trọng như cài đặt ứng dụng mới hay phủ giao diện lên ứng dụng khác. Quyền được phân loại theo mức rủi ro và được cấp theo nhiều cách: một số được cấp tự động khi cài đặt, một số yêu cầu sự đồng ý của người dùng, và một số chỉ dành cho ứng dụng hệ thống hoặc ứng dụng cài sẵn nên không thể cấp cho ứng dụng bên thứ ba.
+
+Về tiến hóa, bài báo dẫn nhiều mốc cụ thể. Quyền READ_LOGS bị hạn chế đối với ứng dụng bên thứ ba từ Android 4.1 vì lý do quyền riêng tư. Android 6.0 giới thiệu mô hình cấp quyền tại thời điểm chạy (runtime permission), tạo ra một bước chuyển lớn khi sự đồng ý của người dùng được lấy lúc chạy thay vì lúc cài đặt, buộc lập trình viên phải tái cấu trúc ứng dụng. Android 10 và 11 tiếp tục siết truy cập tài nguyên dựa trên ngữ cảnh của ứng dụng, khiến quyền trở nên có trạng thái không nhị phân, cho phép người dùng cấp quyền theo điều kiện như chỉ khi đang dùng ứng dụng hoặc chỉ một lần; các hạn chế theo ngữ cảnh này áp dụng cho vị trí, micro, camera và cảm biến cơ thể. Về số lượng nhóm quyền, Android 4.2 chứng kiến sự gia tăng do tái tổ chức, và con số này giảm mạnh ở Android 6.0 cùng với runtime permission nhằm giảm hiện tượng mệt mỏi cảnh báo.
+
+Về lỗ hổng, bài báo trình bày một tấn công hạ cấp SDK nhằm vượt cơ chế Scoped Storage: sau khi đã có quyền truy cập theo phạm vi, ứng dụng độc hại có thể hạ cấp mức SDK mục tiêu để giành quyền truy cập bộ nhớ theo kiểu cũ mà không cần xin thêm sự đồng ý của người dùng. Đây là một trong hai lỗ hổng liên quan đến quyền được tác giả công bố, bên cạnh các phân tích về cách xử lý quyền có thể bị lạm dụng.
 
 ## Liên hệ với đề tài
 
 Tài liệu có giá trị trực tiếp đối với phần thiết kế ứng dụng Device Policy Controller (DPC) của hệ thống. Ứng dụng DPC hoạt động ở chế độ Device Owner với đặc quyền cao, nhưng vẫn phải tuân thủ mô hình cấp quyền mà Google định hình qua từng phiên bản Android. Việc hiểu rõ quá trình tiến hóa này giúp lý giải các ràng buộc mà ứng dụng quản lý phải tuân theo.
 
-Do hệ thống hỗ trợ thiết bị từ Android 9 (API 28) trở lên, một số hệ quả cần được tính đến trong thiết kế. Thứ nhất, ngay cả ứng dụng được quản lý cũng phải tuân theo cơ chế cấp quyền tại thời điểm chạy đối với các quyền nhạy cảm, điều này ảnh hưởng đến luồng enroll và triển khai ứng dụng. Thứ hai, cơ chế Scoped Storage từ Android 11 có thể tác động đến cách ứng dụng truy cập tệp, do đó cần được cân nhắc khi xử lý dữ liệu trên thiết bị. Thứ ba, vì hệ thống phát hành tệp APK của DPC, việc rà soát và thu hẹp phạm vi các quyền tùy biến là cần thiết nhằm hạn chế rủi ro bị ứng dụng bên thứ ba lợi dụng. Cuối cùng, do mô hình quyền thay đổi nhiều lần qua các phiên bản, ứng dụng cần được kiểm thử trên các mức API 28, 29, 30 trở lên để bảo đảm không phát sinh xung đột quyền trên các thiết bị cũ vẫn đang hoạt động.
+Do hệ thống hỗ trợ thiết bị từ Android 9 (API 28) trở lên, một số hệ quả cần được tính đến. Thứ nhất, mô hình runtime permission từ Android 6.0 và các hạn chế theo ngữ cảnh từ Android 10 và 11 cho thấy ngay cả ứng dụng được quản lý cũng phải xử lý quyền nhạy cảm một cách tường minh; điều này liên quan đến cách DPC dùng các API như setPermissionGrantState và setPermissionPolicy để cấp hoặc từ chối quyền cho ứng dụng được quản lý. Thứ hai, khái niệm quyền chỉ dành cho ứng dụng hệ thống hoặc cài sẵn giải thích vì sao việc thiết lập Device Owner và cấp quyền ở mức cao cần được thực hiện qua kênh provisioning hợp lệ. Thứ ba, lỗ hổng hạ cấp SDK đối với Scoped Storage cho thấy việc kiểm soát phiên bản SDK mục tiêu và cấu hình lưu trữ là một điểm cần lưu ý khi DPC xử lý dữ liệu trên thiết bị được quản lý. Cuối cùng, vì mô hình quyền thay đổi nhiều lần, ứng dụng cần được kiểm thử trên các mức API 28, 29, 30 trở lên để tránh xung đột quyền trên các thiết bị cũ vẫn đang hoạt động.
 
 ## Vị trí trong báo cáo
 
-Tài liệu phù hợp cho chương Cơ sở lý thuyết, ở các mục trình bày về Android DPC và chế độ Device Owner cũng như về mô hình cấp quyền của Android. Có thể tham chiếu khi mô tả ràng buộc kỹ thuật mà thiết kế DPC phải tuân theo.
+Tài liệu phù hợp cho chương Cơ sở lý thuyết, ở các mục trình bày về Android DPC và chế độ Device Owner cũng như về mô hình cấp quyền của Android. Có thể tham chiếu khi mô tả ràng buộc kỹ thuật mà thiết kế DPC phải tuân theo, và khi cần dẫn chứng về xu hướng siết quyền theo ngữ cảnh của Android.
 
 ## BibTeX
 
@@ -40,4 +46,4 @@ Tài liệu phù hợp cho chương Cơ sở lý thuyết, ở các mục trình
 
 ## Ghi chú kiểm chứng
 
-Nội dung tóm tắt được tổng hợp từ phần abstract và metadata công khai; toàn văn nằm sau cơ chế truy cập của IEEE. Chi tiết về định danh các lỗ hổng, phạm vi phiên bản bị ảnh hưởng và các ví dụ mã nguồn cần được xác nhận lại từ toàn văn trước khi trích dẫn làm nguồn chính.
+Nội dung trên được đối chiếu với bản toàn văn công khai theo giấy phép CC BY 4.0 trên ResearchGate, bao gồm phần tóm tắt và phần mở đầu trình bày các mốc tiến hóa của mô hình quyền cùng lỗ hổng Scoped Storage. Bản toàn văn hiển thị dưới dạng trình xem PDF, nên một số phần ở giữa và cuối bài (chi tiết kỹ thuật đầy đủ của lỗ hổng thứ hai và toàn bộ danh mục khuyến nghị) nếu cần trích dẫn cụ thể nên được kiểm tra lại trên bản PDF đầy đủ. Trang ResearchGate hiển thị phân trang sớm là pp. 2-11, trong khi bản chính thức theo Crossref là vol. 22, no. 6, pp. 40-49; danh mục tài liệu tham khảo nên dùng bản chính thức.

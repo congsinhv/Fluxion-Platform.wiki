@@ -31,7 +31,7 @@ Các trang dưới đây tóm tắt nền tảng công nghệ mà hệ thống s
 
 Cập nhật ngày 29/05/2026.
 
-Metadata thư mục của ba bài báo học thuật đã được kiểm chứng qua Crossref, bao gồm tác giả, nơi công bố, tập, số trang và DOI. Toàn văn của cả ba bài phần lớn nằm sau cơ chế truy cập của nhà xuất bản, do đó các ghi chú hiện được tổng hợp từ phần abstract và metadata; cần lấy toàn văn qua thư viện trường trước khi sử dụng làm nguồn chính.
+Metadata thư mục của ba bài báo học thuật đã được kiểm chứng qua Crossref, bao gồm tác giả, nơi công bố, tập, số trang và DOI. Cả ba note đều đã được nâng lên mức toàn văn: Sutter từ bản open access của IEEE Access, Almarhabi từ toàn văn ScienceDirect, và Tuncay từ bản tự lưu trữ theo giấy phép CC BY 4.0 trên ResearchGate. Mỗi trang đều có mục ghi chú kiểm chứng nêu rõ phần nào đã đối chiếu trực tiếp và phần nào cần kiểm tra lại trên bản PDF đầy đủ.
 
 Trong quá trình kiểm chứng đã phát hiện một sai sót về trích dẫn. Bài báo về BYOD được đề cương ghi tác giả là "Tijani và cộng sự", nhưng tác giả thực tế là Khalid A. Almarhabi. Danh mục tài liệu tham khảo trong báo cáo cần được sửa lại cho đúng.
 
