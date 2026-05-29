@@ -14,13 +14,17 @@ Nơi công bố là tạp chí IEEE Security and Privacy, không phải hội ng
 
 Tác giả đúng là Almarhabi. Đề cương ghi "Tijani và cộng sự" là sai và cần sửa lại.
 
-## Paper bổ sung (tuần 3, cho Chương 2)
+## Paper bổ sung (tuần 3 và 4, cho Chương 2)
 
 [4] R. Jin, R. Cordingly, D. Zhao, and W. Lloyd, "GraphQL vs. REST: A performance and cost investigation for serverless applications," in *Proc. 10th Int. Workshop on Serverless Computing (WOSC)*, 2024, pp. 37-42, doi: 10.1145/3702634.3702956.
 
 [5] J. Urnikienė, V. Steponavičienė, and S. Atanasov, "Comparative read performance analysis of PostgreSQL and MongoDB in e-commerce: An empirical study of filtering and analytical queries," *Big Data and Cognitive Computing*, vol. 10, no. 2, art. 66, 2026, doi: 10.3390/bdcc10020066.
 
 Tác giả đầu là Urnikienė. Phiếu công việc ghi "Atanasov" (tác giả thứ ba) là không chuẩn.
+
+[6] M. Golec, G. K. Walia, M. Kumar, F. Cuadrado, S. S. Gill, and S. Uhlig, "Cold start latency in serverless computing: A systematic review, taxonomy, and future directions," *ACM Computing Surveys*, vol. 57, no. 3, pp. 65:1-65:36, 2025, doi: 10.1145/3700875.
+
+[7] S. S. M. Tariq, A. Al Zein, S. S. Vaidya, A. Khanolkar, Z. Song, and P. Roy, "Efficient serverless cold start: Reducing library loading overhead by profile-guided optimization," in *Proc. 2025 IEEE 45th Int. Conf. on Distributed Computing Systems (ICDCS)*, 2025, doi: 10.1109/ICDCS63083.2025.00037.
 
 ## Nguồn khảo sát thị trường
 
@@ -81,5 +85,24 @@ Nội dung dưới đây có thể sao chép trực tiếp vào tệp references
   number  = {2},
   pages   = {66},
   doi     = {10.3390/bdcc10020066}
+}
+
+@article{Golec2025ColdStart,
+  author  = {Golec, Muhammed and Walia, Guneet Kaur and Kumar, Mohit and Cuadrado, Felix and Gill, Sukhpal Singh and Uhlig, Steve},
+  title   = {Cold Start Latency in Serverless Computing: A Systematic Review, Taxonomy, and Future Directions},
+  journal = {ACM Computing Surveys},
+  year    = {2025},
+  volume  = {57},
+  number  = {3},
+  pages   = {65:1--65:36},
+  doi     = {10.1145/3700875}
+}
+
+@inproceedings{Tariq2025SlimStart,
+  author    = {Tariq, Syed Salauddin Mohammad and Al Zein, Ali and Vaidya, Soumya Sripad and Khanolkar, Arati and Song, Zheng and Roy, Probir},
+  title     = {Efficient Serverless Cold Start: Reducing Library Loading Overhead by Profile-guided Optimization},
+  booktitle = {Proceedings of the 2025 IEEE 45th International Conference on Distributed Computing Systems (ICDCS)},
+  year      = {2025},
+  doi       = {10.1109/ICDCS63083.2025.00037}
 }
 ```

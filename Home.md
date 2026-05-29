@@ -13,6 +13,8 @@ Mục tiêu của wiki là lưu trữ tập trung các ghi chú nghiên cứu k�
 | [Almarhabi: Smart Contract BYOD Framework](Paper-Almarhabi-BYOD-Smart-Contract-Security) | Khung bảo mật BYOD dựa trên hợp đồng thông minh, dùng làm tham chiếu đối sánh | Cơ sở lý thuyết, các khung bảo mật MDM |
 | [Jin: GraphQL vs REST trên Serverless](Paper-Jin-GraphQL-vs-REST-Serverless) | So sánh hiệu năng và chi phí GraphQL với REST trên serverless | Cơ sở lý thuyết, GraphQL và AppSync |
 | [Urnikienė: PostgreSQL vs MongoDB](Paper-Urnikiene-PostgreSQL-vs-MongoDB) | So sánh hiệu năng đọc PostgreSQL với MongoDB | Cơ sở lý thuyết, PostgreSQL |
+| [Golec: Cold start serverless](Paper-Golec-Cold-Start-Serverless) | Tổng quan hệ thống và phân loại kỹ thuật giảm cold start | Cơ sở lý thuyết Serverless, hiệu năng |
+| [Tariq: Profile-guided cold start](Paper-Tariq-Profile-Guided-Cold-Start) | Tối ưu cold start bằng giảm overhead nạp thư viện (SLIMSTART) | Cơ sở lý thuyết Serverless, hiệu năng |
 | [Khảo sát MDM thương mại](MDM-Commercial-Comparison) | So sánh Scalefusion, Hexnode và Esper kèm định vị đề tài | Khảo sát giải pháp MDM hiện có |
 | [Danh mục tài liệu tham khảo](References) | Danh mục IEEE và BibTeX | Toàn báo cáo |
 

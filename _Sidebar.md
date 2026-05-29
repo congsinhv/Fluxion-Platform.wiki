@@ -9,6 +9,8 @@ Nghiên cứu tài liệu
 - [Almarhabi: BYOD Smart Contract](Paper-Almarhabi-BYOD-Smart-Contract-Security)
 - [Jin: GraphQL vs REST](Paper-Jin-GraphQL-vs-REST-Serverless)
 - [Urnikienė: PostgreSQL vs MongoDB](Paper-Urnikiene-PostgreSQL-vs-MongoDB)
+- [Golec: Cold start serverless](Paper-Golec-Cold-Start-Serverless)
+- [Tariq: Profile-guided cold start](Paper-Tariq-Profile-Guided-Cold-Start)
 
 Tổng quan công nghệ
 
