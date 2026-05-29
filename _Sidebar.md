@@ -23,6 +23,10 @@ Tổng quan công nghệ
 
 - [Đặc tả yêu cầu hệ thống](Requirements-Specification)
 
+Bản thảo báo cáo
+
+- [Chương 1: Tổng quan](Chuong-1-Tong-quan)
+
 Khảo sát
 
 - [MDM thương mại](MDM-Commercial-Comparison)

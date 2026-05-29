@@ -35,6 +35,12 @@ Các trang dưới đây tóm tắt nền tảng công nghệ mà hệ thống s
 |---|---|---|
 | [Đặc tả yêu cầu hệ thống](Requirements-Specification) | Yêu cầu chức năng, phi chức năng, MoSCoW, rút từ codebase đã build | Phân tích yêu cầu (2.2.1) và Phạm vi |
 
+## Bản thảo báo cáo
+
+| Trang | Nội dung |
+|---|---|
+| [Chương 1: Tổng quan](Chuong-1-Tong-quan) | Bối cảnh, vấn đề, khảo sát MDM, mục tiêu, phạm vi, đối tượng, phương pháp, cấu trúc báo cáo |
+
 ## Trạng thái nguồn
 
 Cập nhật ngày 29/05/2026.
