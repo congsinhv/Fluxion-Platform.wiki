@@ -1,0 +1,29 @@
+%% Fluxion MDM - Sequence: luong Checkin theo mo hinh Push ket hop Pull
+sequenceDiagram
+    participant Pr as processor
+    participant FCM as FCM
+    participant Svc as FluxionFcmService (DPC)
+    participant Wk as CheckinWorker (DPC)
+    participant Ck as checkin
+    participant DB as RDS PostgreSQL
+    participant Ex as CommandExecutor (DPC)
+
+    rect rgb(235, 244, 255)
+    Note over Pr,Wk: Nhanh Push - co lenh can gui ngay
+    Pr->>FCM: data message (wake)
+    FCM->>Svc: onMessageReceived
+    Svc->>Wk: enqueue checkin ngay
+    end
+
+    rect rgb(238, 248, 238)
+    Note over Wk,Ex: Nhanh Pull - thiet bi chu dong goi
+    Wk->>Ck: POST /v1/checkin (heartbeat)
+    Ck->>DB: cap nhat last_checkin_at, doc lenh cho
+    Ck-->>Wk: command + next_checkin_in
+    Wk->>Ex: chuyen lenh
+    Ex->>Ex: thuc thi theo action_type
+    Ex->>Ck: POST /v1/checkin (command_result)
+    Ck->>DB: milestone APPLIED hoac FAILED
+    end
+
+    Note over Wk: Khi nhan roi: poll dinh ky 3600s, khi co lenh: 60s

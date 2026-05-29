@@ -1,0 +1,28 @@
+%% Fluxion MDM - Sequence: luong Lock va Unlock
+sequenceDiagram
+    actor Op as Operator
+    participant Con as Admin Console
+    participant AS as AppSync + resolver
+    participant DB as RDS PostgreSQL
+    participant Q as SQS processor
+    participant Pr as processor
+    participant FCM as FCM
+    participant DPC as Android DPC
+    participant Ck as checkin
+
+    Op->>Con: Chon Lock
+    Con->>AS: dispatchAction (LOCK)
+    AS->>DB: set assigned_action_id (WHERE IS NULL)
+    Note over AS,DB: Single-Writer: chi mot action moi thiet bi
+    AS->>DB: milestone REQUESTED
+    AS->>Q: enqueue LOCK
+    AS-->>Con: Milestone REQUESTED
+    Q->>Pr: nhan LOCK
+    Pr->>FCM: gui wake
+    FCM->>DPC: push
+    DPC->>Ck: POST /v1/checkin (pull)
+    Ck-->>DPC: command LOCK
+    DPC->>DPC: startLockTask (khoa man hinh)
+    DPC->>Ck: POST /v1/checkin (command_result SUCCESS)
+    Ck->>DB: milestone APPLIED, state LOCKED, xoa assigned_action_id
+    Note over Op,Ck: UNLOCK doi xung: LOCKED tro lai ACTIVE

@@ -1,0 +1,23 @@
+%% Fluxion MDM - Sequence: luong Enroll
+sequenceDiagram
+    actor Op as Operator
+    participant Con as Admin Console
+    participant AS as AppSync + resolver
+    participant Pr as processor
+    participant Ck as checkin
+    participant DB as RDS PostgreSQL
+    participant DPC as Android DPC
+
+    Op->>Con: Nap IMEI
+    Con->>AS: uploadImei (UPLOAD)
+    AS->>DB: tao device, state IDLE, milestone APPLIED
+    Note over AS,Pr: REGISTER (SYSTEM) dua IDLE sang REGISTERED
+    AS->>Pr: enqueue REGISTER
+    Pr->>Ck: re-enqueue (khong FCM)
+    Ck->>DB: state REGISTERED, milestone APPLIED
+
+    DPC->>Ck: POST /v1/enroll (IMEI, FCM token, X-Internal-API-Key)
+    Ck->>DB: kiem tra REGISTERED, sinh api_key (luu SHA-256)
+    Ck->>DB: state ENROLLED, milestone APPLIED
+    Ck-->>DPC: api_key + device_id
+    Note over Ck,DPC: Auto-chain ACTIVATE sau khi ENROLL APPLIED

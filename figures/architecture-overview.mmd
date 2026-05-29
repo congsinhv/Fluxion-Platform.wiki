@@ -1,0 +1,47 @@
+%% Fluxion MDM - So do kien truc tong the
+flowchart TB
+    subgraph Clients["Nguoi dung"]
+        Admin["Web Admin Console<br/>React 18 + Apollo + Cognito"]
+        DPC["Android DPC<br/>Kotlin + Compose<br/>che do Device Owner"]
+    end
+
+    subgraph AWS["AWS ap-southeast-1"]
+        subgraph ApiLayer["Tang API"]
+            AppSync["AppSync<br/>GraphQL"]
+            ApiGw["API Gateway<br/>HTTP REST /v1/*"]
+        end
+        subgraph Compute["Tang xu ly - 3 Lambda Python 3.12"]
+            Resolver["resolver<br/>direct Lambda resolver"]
+            Processor["processor<br/>SQS consumer + FCM"]
+            Checkin["checkin<br/>FastAPI + Mangum<br/>va SQS consumer"]
+        end
+        subgraph Messaging["Hang doi"]
+            QProc["SQS fluxion-action-processor"]
+            QCheck["SQS fluxion-action-checkin"]
+            DLQ["Shared DLQ<br/>maxReceiveCount=3"]
+        end
+        RDS["RDS PostgreSQL 15<br/>devices, actions, milestones, ..."]
+        Cognito["Cognito User Pool"]
+        Secrets["Secrets Manager"]
+    end
+
+    FCM["Firebase Cloud Messaging"]
+
+    Admin -->|JWT| AppSync
+    DPC -->|api_key| ApiGw
+    Cognito -.xac thuc.-> AppSync
+    AppSync --> Resolver
+    ApiGw --> Checkin
+    Resolver --> RDS
+    Checkin --> RDS
+    Processor --> RDS
+    Resolver -->|enqueue| QProc
+    Checkin -->|enqueue| QProc
+    QProc --> Processor
+    Processor -->|SYSTEM action| QCheck
+    QCheck --> Checkin
+    Processor -->|wake| FCM
+    FCM -->|push| DPC
+    QProc -.that bai.-> DLQ
+    QCheck -.that bai.-> DLQ
+    Secrets -.cap secret.-> Compute

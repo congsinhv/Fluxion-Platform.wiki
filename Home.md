@@ -41,6 +41,12 @@ Các trang dưới đây tóm tắt nền tảng công nghệ mà hệ thống s
 |---|---|
 | [Chương 1: Tổng quan](Chuong-1-Tong-quan) | Bối cảnh, vấn đề, khảo sát MDM, mục tiêu, phạm vi, đối tượng, phương pháp, cấu trúc báo cáo |
 
+## Thiết kế kiến trúc (Tuần 4)
+
+| Trang | Nội dung |
+|---|---|
+| [Kiến trúc hệ thống và sơ đồ](Kien-truc-He-thong) | Kiến trúc tổng thể + 5 sơ đồ Mermaid (kiến trúc, use-case, sequence enroll/lock-unlock/checkin), bản xuất PNG/SVG trong figures/ |
+
 ## Trạng thái nguồn
 
 Cập nhật ngày 29/05/2026.

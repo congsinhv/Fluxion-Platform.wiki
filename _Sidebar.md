@@ -27,6 +27,10 @@ Bản thảo báo cáo
 
 - [Chương 1: Tổng quan](Chuong-1-Tong-quan)
 
+Thiết kế kiến trúc
+
+- [Kiến trúc hệ thống và sơ đồ](Kien-truc-He-thong)
+
 Khảo sát
 
 - [MDM thương mại](MDM-Commercial-Comparison)

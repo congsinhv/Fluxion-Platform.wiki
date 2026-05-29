@@ -1,0 +1,30 @@
+%% Fluxion MDM - Use Case Diagram (admin + DPC actors)
+flowchart LR
+    Operator(["Operator<br/>(quan tri vien)"])
+    Device(["Thiet bi DPC<br/>(actor SYSTEM)"])
+
+    subgraph System["He thong Fluxion MDM"]
+        UC1(["Dang nhap"])
+        UC2(["Nap IMEI don va theo lo"])
+        UC3(["Xem danh sach thiet bi"])
+        UC4(["Xem chi tiet va milestones"])
+        UC5(["Phat hanh action:<br/>Activate, Lock, Unlock,<br/>Notify, Release"])
+        UC6(["Quan ly Message Template"])
+        UC7(["Quan ly TAC"])
+        UC8(["Xem cau hinh states va actions"])
+        UC9(["Enroll thiet bi"])
+        UC10(["Checkin dinh ky va theo FCM"])
+        UC11(["Thuc thi lenh va bao ket qua"])
+    end
+
+    Operator --- UC1
+    Operator --- UC2
+    Operator --- UC3
+    Operator --- UC4
+    Operator --- UC5
+    Operator --- UC6
+    Operator --- UC7
+    Operator --- UC8
+    Device --- UC9
+    Device --- UC10
+    Device --- UC11
