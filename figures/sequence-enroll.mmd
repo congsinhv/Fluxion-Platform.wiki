@@ -1,22 +1,14 @@
-%% Fluxion MDM - Sequence: Enroll flow (register then DPC enroll)
+%% Fluxion MDM - Sequence: Enroll flow (REGISTERED to ENROLLED, device initiated)
 sequenceDiagram
-    actor Op as Operator
-    participant Con as Admin Console
-    participant AS as AppSync + resolver
-    participant Pr as processor
+    participant DPC as Android DPC
+    participant Gw as API Gateway
     participant Ck as checkin
     participant DB as RDS PostgreSQL
-    participant DPC as Android DPC
 
-    Op->>Con: Register device into Device Financing
-    Con->>AS: dispatchAction (REGISTER)
-    AS->>DB: milestone REQUESTED, set assigned_action_id
-    AS->>Pr: enqueue REGISTER
-    Pr->>Ck: re-enqueue (SYSTEM, no FCM)
-    Ck->>DB: state REGISTERED, milestone APPLIED, clear assigned_action_id
-
-    DPC->>Ck: POST /v1/enroll (IMEI, FCM token, X-Internal-API-Key)
-    Ck->>DB: verify REGISTERED, generate api_key (store SHA-256)
-    Ck->>DB: state ENROLLED, milestone APPLIED
+    DPC->>Gw: POST /v1/enroll (IMEI, FCM token, X-Internal-API-Key)
+    Gw->>Ck: invoke
+    Ck->>Ck: validate internal API key
+    Ck->>DB: verify device is REGISTERED
+    Ck->>DB: generate api_key (store SHA-256), state ENROLLED, milestone APPLIED
     Ck-->>DPC: api_key + device_id
-    Note over Ck,DPC: Auto-chain ACTIVATE after ENROLL APPLIED
+    Note over Ck,DB: Auto-chain ACTIVATE after ENROLL APPLIED (device-bound, via FCM)

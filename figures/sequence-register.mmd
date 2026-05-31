@@ -1,0 +1,20 @@
+%% Fluxion MDM - Sequence: Register flow (IDLE to REGISTERED)
+sequenceDiagram
+    actor Op as Operator
+    participant Con as Admin Console
+    participant AS as AppSync + resolver
+    participant DB as RDS PostgreSQL
+    participant Q as SQS processor
+    participant Pr as processor
+    participant Qc as SQS checkin
+    participant Ck as checkin
+
+    Op->>Con: Register device into Device Financing
+    Con->>AS: dispatchAction (REGISTER)
+    AS->>DB: milestone REQUESTED, set assigned_action_id
+    AS->>Q: enqueue REGISTER
+    AS-->>Con: Milestone REQUESTED
+    Q->>Pr: receive REGISTER
+    Pr->>Qc: re-enqueue (SYSTEM action, no FCM)
+    Qc->>Ck: receive REGISTER
+    Ck->>DB: state IDLE to REGISTERED, milestone APPLIED, clear assigned_action_id

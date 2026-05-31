@@ -1,6 +1,6 @@
 # Kiến trúc hệ thống và sơ đồ thiết kế
 
-Trang này mô tả kiến trúc tổng thể của hệ thống Fluxion và tập hợp tám sơ đồ thiết kế phục vụ Chương 2 của báo cáo, gồm kiến trúc tổng thể, use case, máy trạng thái và năm sơ đồ tuần tự (thêm TAC, nạp thiết bị, enroll, lock/unlock, checkin). Các sơ đồ được viết bằng Mermaid và hiển thị trực tiếp trên GitHub wiki. Bản xuất PNG và SVG độ phân giải cao cho báo cáo được lưu trong thư mục `figures/` của wiki repo.
+Trang này mô tả kiến trúc tổng thể của hệ thống Fluxion và tập hợp chín sơ đồ thiết kế phục vụ Chương 2 của báo cáo, gồm kiến trúc tổng thể, use case, máy trạng thái và sáu sơ đồ tuần tự (thêm TAC, nạp thiết bị, register, enroll, lock/unlock, checkin). Các sơ đồ được viết bằng Mermaid và hiển thị trực tiếp trên GitHub wiki. Bản xuất PNG và SVG độ phân giải cao cho báo cáo được lưu trong thư mục `figures/` của wiki repo.
 
 ## 1. Kiến trúc tổng thể
 
@@ -149,37 +149,57 @@ sequenceDiagram
 
 Bản xuất: `figures/sequence-upload-device.png`, `figures/sequence-upload-device.svg`.
 
-### 4.3 Luồng Enroll
+### 4.3 Luồng Register
 
-Sau khi thiết bị đã ở trong kho, quản trị viên đăng ký thiết bị vào nghiệp vụ tài chính bằng hành động REGISTER, đưa thiết bị từ IDLE sang REGISTERED. Tiếp theo, ứng dụng DPC gọi endpoint enroll kèm IMEI, FCM token và khóa nội bộ; dịch vụ checkin kiểm tra điều kiện, sinh khóa API lưu dưới dạng băm, chuyển thiết bị sang ENROLLED và trả khóa API về thiết bị. Hệ thống tự động nối tiếp hành động ACTIVATE sau khi ENROLL được áp dụng.
+Sau khi thiết bị đã ở trong kho, quản trị viên đăng ký thiết bị vào nghiệp vụ tài chính bằng hành động REGISTER, đưa thiết bị từ IDLE sang REGISTERED. Resolver ghi milestone REQUESTED và đặt khóa đồng thời, rồi đẩy hành động vào hàng đợi processor. Vì REGISTER là hành động hệ thống, processor không gửi FCM mà chuyển tiếp hành động sang hàng đợi checkin; dịch vụ checkin ghi milestone APPLIED, chuyển trạng thái sang REGISTERED và giải phóng khóa đồng thời. Luồng này minh họa rõ topology hai hàng đợi cho các hành động hệ thống.
 
 ```mermaid
 sequenceDiagram
     actor Op as Operator
     participant Con as Admin Console
     participant AS as AppSync + resolver
-    participant Pr as processor
-    participant Ck as checkin
     participant DB as RDS PostgreSQL
-    participant DPC as Android DPC
+    participant Q as SQS processor
+    participant Pr as processor
+    participant Qc as SQS checkin
+    participant Ck as checkin
 
     Op->>Con: Register device into Device Financing
     Con->>AS: dispatchAction (REGISTER)
     AS->>DB: milestone REQUESTED, set assigned_action_id
-    AS->>Pr: enqueue REGISTER
-    Pr->>Ck: re-enqueue (SYSTEM, no FCM)
-    Ck->>DB: state REGISTERED, milestone APPLIED, clear assigned_action_id
+    AS->>Q: enqueue REGISTER
+    AS-->>Con: Milestone REQUESTED
+    Q->>Pr: receive REGISTER
+    Pr->>Qc: re-enqueue (SYSTEM action, no FCM)
+    Qc->>Ck: receive REGISTER
+    Ck->>DB: state IDLE to REGISTERED, milestone APPLIED, clear assigned_action_id
+```
 
-    DPC->>Ck: POST /v1/enroll (IMEI, FCM token, X-Internal-API-Key)
-    Ck->>DB: verify REGISTERED, generate api_key (store SHA-256)
-    Ck->>DB: state ENROLLED, milestone APPLIED
+Bản xuất: `figures/sequence-register.png`, `figures/sequence-register.svg`.
+
+### 4.4 Luồng Enroll
+
+Sau khi thiết bị ở trạng thái REGISTERED, ứng dụng DPC tự gọi endpoint enroll qua API Gateway, kèm IMEI, FCM token và khóa nội bộ dùng chung. Dịch vụ checkin xác thực khóa nội bộ, kiểm tra thiết bị đang ở REGISTERED, sinh khóa API riêng cho thiết bị (lưu dưới dạng băm SHA-256), chuyển trạng thái sang ENROLLED và trả khóa API về thiết bị. Khóa API bản rõ chỉ được trả về một lần tại bước này. Sau khi ENROLL được áp dụng, hệ thống tự động nối tiếp hành động ACTIVATE theo cơ chế hành động hướng thiết bị qua FCM.
+
+```mermaid
+sequenceDiagram
+    participant DPC as Android DPC
+    participant Gw as API Gateway
+    participant Ck as checkin
+    participant DB as RDS PostgreSQL
+
+    DPC->>Gw: POST /v1/enroll (IMEI, FCM token, X-Internal-API-Key)
+    Gw->>Ck: invoke
+    Ck->>Ck: validate internal API key
+    Ck->>DB: verify device is REGISTERED
+    Ck->>DB: generate api_key (store SHA-256), state ENROLLED, milestone APPLIED
     Ck-->>DPC: api_key + device_id
-    Note over Ck,DPC: Auto-chain ACTIVATE after ENROLL APPLIED
+    Note over Ck,DB: Auto-chain ACTIVATE after ENROLL APPLIED (device-bound, via FCM)
 ```
 
 Bản xuất: `figures/sequence-enroll.png`, `figures/sequence-enroll.svg`.
 
-### 4.4 Luồng Lock và Unlock
+### 4.5 Luồng Lock và Unlock
 
 Operator phát hành hành động LOCK qua Admin Console. Dịch vụ resolver đặt khóa đồng thời bằng cách gán `assigned_action_id` với điều kiện trường này đang rỗng, ghi milestone REQUESTED và đẩy hành động vào hàng đợi. Processor gửi tín hiệu đánh thức qua FCM. Thiết bị gọi checkin để lấy lệnh, thực thi khóa màn hình, rồi gọi checkin lần nữa để báo kết quả; dịch vụ checkin ghi milestone APPLIED, chuyển trạng thái sang LOCKED và giải phóng khóa đồng thời. Luồng UNLOCK đối xứng, đưa thiết bị từ LOCKED trở lại ACTIVE.
 
@@ -215,7 +235,7 @@ sequenceDiagram
 
 Bản xuất: `figures/sequence-lock-unlock.png`, `figures/sequence-lock-unlock.svg`.
 
-### 4.5 Luồng Checkin theo mô hình Push kết hợp Pull
+### 4.6 Luồng Checkin theo mô hình Push kết hợp Pull
 
 Hệ thống truyền lệnh theo mô hình push kết hợp pull. Khi có lệnh cần gửi, processor gửi một data message qua FCM để đánh thức thiết bị; thiết bị nhận tín hiệu và chủ động gọi checkin để lấy lệnh. Ở nhánh pull, thiết bị cập nhật thời điểm checkin, nhận lệnh kèm chu kỳ checkin kế tiếp, thực thi lệnh và báo kết quả. Khi nhàn rỗi, thiết bị tự gọi checkin theo chu kỳ dài, còn khi có lệnh thì chu kỳ ngắn lại.
 
@@ -254,4 +274,4 @@ Bản xuất: `figures/sequence-checkin-push-pull.png`, `figures/sequence-checki
 
 ## Ghi chú
 
-Tám sơ đồ trên phản ánh đúng kiến trúc và hành vi đã hiện thực, bao gồm mô hình ba dịch vụ, topology hai hàng đợi SQS, mẫu Single-Writer qua `assigned_action_id`, máy trạng thái sáu trạng thái và mười hành động, sự phụ thuộc của việc nạp thiết bị vào TAC, và mô hình truyền lệnh push kết hợp pull. Sơ đồ kiến trúc tổng thể được dựng từ tệp HTML tự chứa (nguồn tại `docs/architecture-diagram.html`, bản sao tại `figures/architecture-overview.html`). Bốn sơ đồ còn lại dùng Mermaid, nguồn lưu dưới dạng tệp `.mmd` trong thư mục `figures/` để tái tạo bản xuất khi cần.
+Chín sơ đồ trên phản ánh đúng kiến trúc và hành vi đã hiện thực, bao gồm mô hình ba dịch vụ, topology hai hàng đợi SQS, mẫu Single-Writer qua `assigned_action_id`, máy trạng thái sáu trạng thái và mười hành động, sự phụ thuộc của việc nạp thiết bị vào TAC, và mô hình truyền lệnh push kết hợp pull. Sơ đồ kiến trúc tổng thể được dựng từ tệp HTML tự chứa (nguồn tại `docs/architecture-diagram.html`, bản sao tại `figures/architecture-overview.html`). Bốn sơ đồ còn lại dùng Mermaid, nguồn lưu dưới dạng tệp `.mmd` trong thư mục `figures/` để tái tạo bản xuất khi cần.
