@@ -196,7 +196,7 @@ sequenceDiagram
     Ck->>DB: milestone APPLIED or FAILED
     end
 
-    Note over Wk: Idle: poll every 3600s; pending: 60s
+    Note over Wk: Idle interval 3600s, pending interval 60s
 ```
 
 Bản xuất: `figures/sequence-checkin-push-pull.png`, `figures/sequence-checkin-push-pull.svg`.
