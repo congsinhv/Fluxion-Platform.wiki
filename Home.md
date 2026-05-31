@@ -47,7 +47,7 @@ Các trang dưới đây tóm tắt nền tảng công nghệ mà hệ thống s
 
 | Trang | Nội dung |
 |---|---|
-| [Kiến trúc hệ thống và sơ đồ](Kien-truc-He-thong) | Kiến trúc tổng thể + 5 sơ đồ Mermaid (kiến trúc, use-case, sequence enroll/lock-unlock/checkin), bản xuất PNG/SVG trong figures/ |
+| [Kiến trúc hệ thống và sơ đồ](Kien-truc-He-thong) | Kiến trúc tổng thể (render từ docs/architecture-diagram.html) + 4 sơ đồ Mermaid (use-case, sequence enroll/lock-unlock/checkin), bản xuất PNG/SVG trong figures/ |
 
 ## Trạng thái nguồn
 

@@ -16,56 +16,9 @@ Về ranh giới giữa các dịch vụ, mỗi Lambda là một đơn vị tri�
 
 Dữ liệu nghiệp vụ lưu trong RDS PostgreSQL 15. Thông tin nhạy cảm như credential cơ sở dữ liệu, khóa Firebase và khóa DPC dùng chung được quản lý qua Secrets Manager. Toàn bộ hạ tầng triển khai tại vùng ap-southeast-1.
 
-```mermaid
-flowchart TB
-    subgraph Clients["Nguoi dung"]
-        Admin["Web Admin Console<br/>React 18 + Apollo + Cognito"]
-        DPC["Android DPC<br/>Kotlin + Compose<br/>che do Device Owner"]
-    end
+![So do kien truc tong the Fluxion](https://raw.githubusercontent.com/wiki/congsinhv/Fluxion-Platform/figures/architecture-overview.png)
 
-    subgraph AWS["AWS ap-southeast-1"]
-        subgraph ApiLayer["Tang API"]
-            AppSync["AppSync<br/>GraphQL"]
-            ApiGw["API Gateway<br/>HTTP REST /v1/*"]
-        end
-        subgraph Compute["Tang xu ly - 3 Lambda Python 3.12"]
-            Resolver["resolver<br/>direct Lambda resolver"]
-            Processor["processor<br/>SQS consumer + FCM"]
-            Checkin["checkin<br/>FastAPI + Mangum<br/>va SQS consumer"]
-        end
-        subgraph Messaging["Hang doi"]
-            QProc["SQS fluxion-action-processor"]
-            QCheck["SQS fluxion-action-checkin"]
-            DLQ["Shared DLQ<br/>maxReceiveCount=3"]
-        end
-        RDS["RDS PostgreSQL 15<br/>devices, actions, milestones, ..."]
-        Cognito["Cognito User Pool"]
-        Secrets["Secrets Manager"]
-    end
-
-    FCM["Firebase Cloud Messaging"]
-
-    Admin -->|JWT| AppSync
-    DPC -->|api_key| ApiGw
-    Cognito -.xac thuc.-> AppSync
-    AppSync --> Resolver
-    ApiGw --> Checkin
-    Resolver --> RDS
-    Checkin --> RDS
-    Processor --> RDS
-    Resolver -->|enqueue| QProc
-    Checkin -->|enqueue| QProc
-    QProc --> Processor
-    Processor -->|SYSTEM action| QCheck
-    QCheck --> Checkin
-    Processor -->|wake| FCM
-    FCM -->|push| DPC
-    QProc -.that bai.-> DLQ
-    QCheck -.that bai.-> DLQ
-    Secrets -.cap secret.-> Compute
-```
-
-Bản xuất: `figures/architecture-overview.png`, `figures/architecture-overview.svg`.
+Sơ đồ này được dựng từ tệp HTML tự chứa `docs/architecture-diagram.html` trong repo, với các icon dịch vụ AWS nhúng sẵn dạng data-URI. Bản sao lưu của tệp HTML đặt tại `figures/architecture-overview.html`, và bản xuất PNG độ phân giải cao (3200x2540) tại `figures/architecture-overview.png`. So với bản Mermaid trước đó, sơ đồ này dùng đúng bộ icon AWS và bố cục rõ ràng hơn, phù hợp đưa vào báo cáo.
 
 ## 2. Sơ đồ Use Case
 
@@ -213,4 +166,4 @@ Bản xuất: `figures/sequence-checkin-push-pull.png`, `figures/sequence-checki
 
 ## Ghi chú
 
-Năm sơ đồ trên phản ánh đúng kiến trúc đã hiện thực, bao gồm mô hình ba dịch vụ, topology hai hàng đợi SQS, mẫu Single-Writer qua `assigned_action_id`, và mô hình truyền lệnh push kết hợp pull. Nguồn Mermaid của từng sơ đồ được lưu dưới dạng tệp `.mmd` trong thư mục `figures/` để tái tạo bản xuất khi cần.
+Năm sơ đồ trên phản ánh đúng kiến trúc đã hiện thực, bao gồm mô hình ba dịch vụ, topology hai hàng đợi SQS, mẫu Single-Writer qua `assigned_action_id`, và mô hình truyền lệnh push kết hợp pull. Sơ đồ kiến trúc tổng thể được dựng từ tệp HTML tự chứa (nguồn tại `docs/architecture-diagram.html`, bản sao tại `figures/architecture-overview.html`). Bốn sơ đồ còn lại dùng Mermaid, nguồn lưu dưới dạng tệp `.mmd` trong thư mục `figures/` để tái tạo bản xuất khi cần.
