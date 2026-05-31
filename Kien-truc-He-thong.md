@@ -26,21 +26,21 @@ Hệ thống có hai tác nhân. Operator là quản trị viên thao tác qua A
 
 ```mermaid
 flowchart LR
-    Operator(["Operator<br/>(quan tri vien)"])
-    Device(["Thiet bi DPC<br/>(actor SYSTEM)"])
+    Operator(["Operator<br/>(admin user)"])
+    Device(["DPC device<br/>(SYSTEM actor)"])
 
-    subgraph System["He thong Fluxion MDM"]
-        UC1(["Dang nhap"])
-        UC2(["Nap IMEI don va theo lo"])
-        UC3(["Xem danh sach thiet bi"])
-        UC4(["Xem chi tiet va milestones"])
-        UC5(["Phat hanh action:<br/>Activate, Lock, Unlock,<br/>Notify, Release"])
-        UC6(["Quan ly Message Template"])
-        UC7(["Quan ly TAC"])
-        UC8(["Xem cau hinh states va actions"])
-        UC9(["Enroll thiet bi"])
-        UC10(["Checkin dinh ky va theo FCM"])
-        UC11(["Thuc thi lenh va bao ket qua"])
+    subgraph System["Fluxion MDM System"]
+        UC1(["Log in"])
+        UC2(["Upload IMEI (single and batch)"])
+        UC3(["View device list"])
+        UC4(["View detail and milestones"])
+        UC5(["Dispatch action:<br/>Activate, Lock, Unlock,<br/>Notify, Release"])
+        UC6(["Manage message templates"])
+        UC7(["Manage TACs"])
+        UC8(["View states and actions config"])
+        UC9(["Enroll device"])
+        UC10(["Check in (periodic and FCM)"])
+        UC11(["Execute command and report result"])
     end
 
     Operator --- UC1
@@ -74,19 +74,19 @@ sequenceDiagram
     participant DB as RDS PostgreSQL
     participant DPC as Android DPC
 
-    Op->>Con: Nap IMEI
+    Op->>Con: Upload IMEI
     Con->>AS: uploadImei (UPLOAD)
-    AS->>DB: tao device, state IDLE, milestone APPLIED
-    Note over AS,Pr: REGISTER (SYSTEM) dua IDLE sang REGISTERED
+    AS->>DB: create device, state IDLE, milestone APPLIED
+    Note over AS,Pr: REGISTER (SYSTEM) moves IDLE to REGISTERED
     AS->>Pr: enqueue REGISTER
-    Pr->>Ck: re-enqueue (khong FCM)
+    Pr->>Ck: re-enqueue (no FCM)
     Ck->>DB: state REGISTERED, milestone APPLIED
 
     DPC->>Ck: POST /v1/enroll (IMEI, FCM token, X-Internal-API-Key)
-    Ck->>DB: kiem tra REGISTERED, sinh api_key (luu SHA-256)
+    Ck->>DB: verify REGISTERED, generate api_key (store SHA-256)
     Ck->>DB: state ENROLLED, milestone APPLIED
     Ck-->>DPC: api_key + device_id
-    Note over Ck,DPC: Auto-chain ACTIVATE sau khi ENROLL APPLIED
+    Note over Ck,DPC: Auto-chain ACTIVATE after ENROLL APPLIED
 ```
 
 Bản xuất: `figures/sequence-enroll.png`, `figures/sequence-enroll.svg`.
@@ -107,22 +107,22 @@ sequenceDiagram
     participant DPC as Android DPC
     participant Ck as checkin
 
-    Op->>Con: Chon Lock
+    Op->>Con: Choose Lock
     Con->>AS: dispatchAction (LOCK)
     AS->>DB: set assigned_action_id (WHERE IS NULL)
-    Note over AS,DB: Single-Writer: chi mot action moi thiet bi
+    Note over AS,DB: Single-Writer: one action per device
     AS->>DB: milestone REQUESTED
     AS->>Q: enqueue LOCK
     AS-->>Con: Milestone REQUESTED
-    Q->>Pr: nhan LOCK
-    Pr->>FCM: gui wake
+    Q->>Pr: receive LOCK
+    Pr->>FCM: send wake
     FCM->>DPC: push
     DPC->>Ck: POST /v1/checkin (pull)
     Ck-->>DPC: command LOCK
-    DPC->>DPC: startLockTask (khoa man hinh)
+    DPC->>DPC: startLockTask (lock screen)
     DPC->>Ck: POST /v1/checkin (command_result SUCCESS)
-    Ck->>DB: milestone APPLIED, state LOCKED, xoa assigned_action_id
-    Note over Op,Ck: UNLOCK doi xung: LOCKED tro lai ACTIVE
+    Ck->>DB: milestone APPLIED, state LOCKED, clear assigned_action_id
+    Note over Op,Ck: UNLOCK is symmetric: LOCKED back to ACTIVE
 ```
 
 Bản xuất: `figures/sequence-lock-unlock.png`, `figures/sequence-lock-unlock.svg`.
@@ -142,24 +142,24 @@ sequenceDiagram
     participant Ex as CommandExecutor (DPC)
 
     rect rgb(235, 244, 255)
-    Note over Pr,Wk: Nhanh Push - co lenh can gui ngay
+    Note over Pr,Wk: Push path - a command is ready to send
     Pr->>FCM: data message (wake)
     FCM->>Svc: onMessageReceived
-    Svc->>Wk: enqueue checkin ngay
+    Svc->>Wk: enqueue immediate check-in
     end
 
     rect rgb(238, 248, 238)
-    Note over Wk,Ex: Nhanh Pull - thiet bi chu dong goi
+    Note over Wk,Ex: Pull path - device initiates the call
     Wk->>Ck: POST /v1/checkin (heartbeat)
-    Ck->>DB: cap nhat last_checkin_at, doc lenh cho
+    Ck->>DB: update last_checkin_at, read pending command
     Ck-->>Wk: command + next_checkin_in
-    Wk->>Ex: chuyen lenh
-    Ex->>Ex: thuc thi theo action_type
+    Wk->>Ex: pass command
+    Ex->>Ex: execute by action_type
     Ex->>Ck: POST /v1/checkin (command_result)
-    Ck->>DB: milestone APPLIED hoac FAILED
+    Ck->>DB: milestone APPLIED or FAILED
     end
 
-    Note over Wk: Khi nhan roi: poll dinh ky 3600s, khi co lenh: 60s
+    Note over Wk: Idle: poll every 3600s; pending: 60s
 ```
 
 Bản xuất: `figures/sequence-checkin-push-pull.png`, `figures/sequence-checkin-push-pull.svg`.

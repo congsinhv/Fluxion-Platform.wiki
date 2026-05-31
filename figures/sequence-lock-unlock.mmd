@@ -1,4 +1,4 @@
-%% Fluxion MDM - Sequence: luong Lock va Unlock
+%% Fluxion MDM - Sequence: Lock and Unlock flow
 sequenceDiagram
     actor Op as Operator
     participant Con as Admin Console
@@ -10,19 +10,19 @@ sequenceDiagram
     participant DPC as Android DPC
     participant Ck as checkin
 
-    Op->>Con: Chon Lock
+    Op->>Con: Choose Lock
     Con->>AS: dispatchAction (LOCK)
     AS->>DB: set assigned_action_id (WHERE IS NULL)
-    Note over AS,DB: Single-Writer: chi mot action moi thiet bi
+    Note over AS,DB: Single-Writer: one action per device
     AS->>DB: milestone REQUESTED
     AS->>Q: enqueue LOCK
     AS-->>Con: Milestone REQUESTED
-    Q->>Pr: nhan LOCK
-    Pr->>FCM: gui wake
+    Q->>Pr: receive LOCK
+    Pr->>FCM: send wake
     FCM->>DPC: push
     DPC->>Ck: POST /v1/checkin (pull)
     Ck-->>DPC: command LOCK
-    DPC->>DPC: startLockTask (khoa man hinh)
+    DPC->>DPC: startLockTask (lock screen)
     DPC->>Ck: POST /v1/checkin (command_result SUCCESS)
-    Ck->>DB: milestone APPLIED, state LOCKED, xoa assigned_action_id
-    Note over Op,Ck: UNLOCK doi xung: LOCKED tro lai ACTIVE
+    Ck->>DB: milestone APPLIED, state LOCKED, clear assigned_action_id
+    Note over Op,Ck: UNLOCK is symmetric: LOCKED back to ACTIVE

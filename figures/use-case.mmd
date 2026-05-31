@@ -1,20 +1,20 @@
-%% Fluxion MDM - Use Case Diagram (admin + DPC actors)
+%% Fluxion MDM - Use Case Diagram (admin and DPC actors)
 flowchart LR
-    Operator(["Operator<br/>(quan tri vien)"])
-    Device(["Thiet bi DPC<br/>(actor SYSTEM)"])
+    Operator(["Operator<br/>(admin user)"])
+    Device(["DPC device<br/>(SYSTEM actor)"])
 
-    subgraph System["He thong Fluxion MDM"]
-        UC1(["Dang nhap"])
-        UC2(["Nap IMEI don va theo lo"])
-        UC3(["Xem danh sach thiet bi"])
-        UC4(["Xem chi tiet va milestones"])
-        UC5(["Phat hanh action:<br/>Activate, Lock, Unlock,<br/>Notify, Release"])
-        UC6(["Quan ly Message Template"])
-        UC7(["Quan ly TAC"])
-        UC8(["Xem cau hinh states va actions"])
-        UC9(["Enroll thiet bi"])
-        UC10(["Checkin dinh ky va theo FCM"])
-        UC11(["Thuc thi lenh va bao ket qua"])
+    subgraph System["Fluxion MDM System"]
+        UC1(["Log in"])
+        UC2(["Upload IMEI (single and batch)"])
+        UC3(["View device list"])
+        UC4(["View detail and milestones"])
+        UC5(["Dispatch action:<br/>Activate, Lock, Unlock,<br/>Notify, Release"])
+        UC6(["Manage message templates"])
+        UC7(["Manage TACs"])
+        UC8(["View states and actions config"])
+        UC9(["Enroll device"])
+        UC10(["Check in (periodic and FCM)"])
+        UC11(["Execute command and report result"])
     end
 
     Operator --- UC1
