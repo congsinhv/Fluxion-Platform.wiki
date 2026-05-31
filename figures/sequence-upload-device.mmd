@@ -1,0 +1,23 @@
+%% Fluxion MDM - Sequence: Upload device to platform flow
+sequenceDiagram
+    actor Op as Operator
+    participant Con as Admin Console
+    participant AS as AppSync + resolver
+    participant DB as RDS PostgreSQL
+
+    Op->>Con: Upload IMEI (single or batch)
+    Con->>AS: uploadImei (IMEI)
+    AS->>AS: validate IMEI is 15 digits, TAC = first 8 digits
+    AS->>DB: look up TAC by code
+    alt TAC not found
+        AS->>DB: record DeviceUpload (error TAC_NOT_FOUND)
+        AS-->>Con: DeviceUpload (0 created)
+    else IMEI already exists
+        AS->>DB: record DeviceUpload (duplicate)
+        AS-->>Con: DeviceUpload (duplicate)
+    else new device
+        AS->>DB: create device (tac_id, INVENTORY, state IDLE)
+        AS->>DB: milestones UPLOAD REQUESTED and APPLIED
+        AS->>DB: record DeviceUpload (1 created)
+        AS-->>Con: DeviceUpload + device (IDLE)
+    end

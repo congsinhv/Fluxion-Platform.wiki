@@ -1,0 +1,13 @@
+%% Fluxion MDM - Sequence: Add TAC flow
+sequenceDiagram
+    actor Op as Operator
+    participant Con as Admin Console
+    participant AS as AppSync + resolver
+    participant DB as RDS PostgreSQL
+
+    Op->>Con: Open TACs page and fill the form
+    Con->>AS: createTac (tac, provider, manufacturer, model)
+    AS->>AS: validate TAC is 8 digits
+    AS->>DB: insert into tac table
+    AS-->>Con: created Tac
+    Note over Op,DB: A TAC must exist before an IMEI with that 8-digit prefix can be uploaded

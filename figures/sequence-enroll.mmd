@@ -1,4 +1,4 @@
-%% Fluxion MDM - Sequence: Enroll flow
+%% Fluxion MDM - Sequence: Enroll flow (register then DPC enroll)
 sequenceDiagram
     actor Op as Operator
     participant Con as Admin Console
@@ -8,13 +8,12 @@ sequenceDiagram
     participant DB as RDS PostgreSQL
     participant DPC as Android DPC
 
-    Op->>Con: Upload IMEI
-    Con->>AS: uploadImei (UPLOAD)
-    AS->>DB: create device, state IDLE, milestone APPLIED
-    Note over AS,Pr: REGISTER (SYSTEM) moves IDLE to REGISTERED
+    Op->>Con: Register device into Device Financing
+    Con->>AS: dispatchAction (REGISTER)
+    AS->>DB: milestone REQUESTED, set assigned_action_id
     AS->>Pr: enqueue REGISTER
-    Pr->>Ck: re-enqueue (no FCM)
-    Ck->>DB: state REGISTERED, milestone APPLIED
+    Pr->>Ck: re-enqueue (SYSTEM, no FCM)
+    Ck->>DB: state REGISTERED, milestone APPLIED, clear assigned_action_id
 
     DPC->>Ck: POST /v1/enroll (IMEI, FCM token, X-Internal-API-Key)
     Ck->>DB: verify REGISTERED, generate api_key (store SHA-256)

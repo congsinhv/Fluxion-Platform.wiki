@@ -1,6 +1,6 @@
 # Kiến trúc hệ thống và sơ đồ thiết kế
 
-Trang này mô tả kiến trúc tổng thể của hệ thống Fluxion và tập hợp sáu sơ đồ thiết kế phục vụ Chương 2 của báo cáo, gồm kiến trúc tổng thể, use case, máy trạng thái và ba sơ đồ tuần tự. Các sơ đồ được viết bằng Mermaid và hiển thị trực tiếp trên GitHub wiki. Bản xuất PNG và SVG độ phân giải cao cho báo cáo được lưu trong thư mục `figures/` của wiki repo.
+Trang này mô tả kiến trúc tổng thể của hệ thống Fluxion và tập hợp tám sơ đồ thiết kế phục vụ Chương 2 của báo cáo, gồm kiến trúc tổng thể, use case, máy trạng thái và năm sơ đồ tuần tự (thêm TAC, nạp thiết bị, enroll, lock/unlock, checkin). Các sơ đồ được viết bằng Mermaid và hiển thị trực tiếp trên GitHub wiki. Bản xuất PNG và SVG độ phân giải cao cho báo cáo được lưu trong thư mục `figures/` của wiki repo.
 
 ## 1. Kiến trúc tổng thể
 
@@ -97,9 +97,61 @@ Bản xuất: `figures/state-machine.png`, `figures/state-machine.svg`.
 
 ## 4. Sơ đồ tuần tự
 
-### 4.1 Luồng Enroll
+### 4.1 Luồng thêm TAC
 
-Thiết bị được nạp vào hệ thống qua hành động UPLOAD và chuyển sang trạng thái IDLE. Hành động REGISTER do hệ thống thực hiện đưa thiết bị sang REGISTERED. Sau đó ứng dụng DPC gọi endpoint enroll kèm IMEI, FCM token và khóa nội bộ; dịch vụ checkin kiểm tra điều kiện, sinh khóa API lưu dưới dạng băm, chuyển thiết bị sang ENROLLED và trả khóa API về thiết bị. Hệ thống tự động nối tiếp hành động ACTIVATE sau khi ENROLL được áp dụng.
+Trước khi nạp một thiết bị, mã TAC tương ứng (tám chữ số đầu của IMEI) phải tồn tại trong cơ sở dữ liệu. Quản trị viên thêm TAC qua trang quản lý TAC; resolver kiểm tra mã TAC gồm tám chữ số rồi ghi vào bảng tac. Đây là bước tiền đề, độc lập với việc nạp thiết bị.
+
+```mermaid
+sequenceDiagram
+    actor Op as Operator
+    participant Con as Admin Console
+    participant AS as AppSync + resolver
+    participant DB as RDS PostgreSQL
+
+    Op->>Con: Open TACs page and fill the form
+    Con->>AS: createTac (tac, provider, manufacturer, model)
+    AS->>AS: validate TAC is 8 digits
+    AS->>DB: insert into tac table
+    AS-->>Con: created Tac
+    Note over Op,DB: A TAC must exist before an IMEI with that 8-digit prefix can be uploaded
+```
+
+Bản xuất: `figures/sequence-add-tac.png`, `figures/sequence-add-tac.svg`.
+
+### 4.2 Luồng nạp thiết bị lên nền tảng
+
+Quản trị viên nạp IMEI đơn lẻ hoặc theo lô. Resolver kiểm tra định dạng IMEI gồm mười lăm chữ số, lấy tám chữ số đầu làm mã TAC và tra trong bảng tac. Nếu không tìm thấy TAC, bản ghi nạp được đánh dấu lỗi TAC_NOT_FOUND và không tạo thiết bị. Nếu IMEI đã tồn tại, bản ghi được đánh dấu trùng. Ngược lại, hệ thống tạo thiết bị mới gắn với TAC trong nghiệp vụ quản lý kho ở trạng thái IDLE và ghi hai milestone UPLOAD REQUESTED cùng APPLIED.
+
+```mermaid
+sequenceDiagram
+    actor Op as Operator
+    participant Con as Admin Console
+    participant AS as AppSync + resolver
+    participant DB as RDS PostgreSQL
+
+    Op->>Con: Upload IMEI (single or batch)
+    Con->>AS: uploadImei (IMEI)
+    AS->>AS: validate IMEI is 15 digits, TAC = first 8 digits
+    AS->>DB: look up TAC by code
+    alt TAC not found
+        AS->>DB: record DeviceUpload (error TAC_NOT_FOUND)
+        AS-->>Con: DeviceUpload (0 created)
+    else IMEI already exists
+        AS->>DB: record DeviceUpload (duplicate)
+        AS-->>Con: DeviceUpload (duplicate)
+    else new device
+        AS->>DB: create device (tac_id, INVENTORY, state IDLE)
+        AS->>DB: milestones UPLOAD REQUESTED and APPLIED
+        AS->>DB: record DeviceUpload (1 created)
+        AS-->>Con: DeviceUpload + device (IDLE)
+    end
+```
+
+Bản xuất: `figures/sequence-upload-device.png`, `figures/sequence-upload-device.svg`.
+
+### 4.3 Luồng Enroll
+
+Sau khi thiết bị đã ở trong kho, quản trị viên đăng ký thiết bị vào nghiệp vụ tài chính bằng hành động REGISTER, đưa thiết bị từ IDLE sang REGISTERED. Tiếp theo, ứng dụng DPC gọi endpoint enroll kèm IMEI, FCM token và khóa nội bộ; dịch vụ checkin kiểm tra điều kiện, sinh khóa API lưu dưới dạng băm, chuyển thiết bị sang ENROLLED và trả khóa API về thiết bị. Hệ thống tự động nối tiếp hành động ACTIVATE sau khi ENROLL được áp dụng.
 
 ```mermaid
 sequenceDiagram
@@ -111,13 +163,12 @@ sequenceDiagram
     participant DB as RDS PostgreSQL
     participant DPC as Android DPC
 
-    Op->>Con: Upload IMEI
-    Con->>AS: uploadImei (UPLOAD)
-    AS->>DB: create device, state IDLE, milestone APPLIED
-    Note over AS,Pr: REGISTER (SYSTEM) moves IDLE to REGISTERED
+    Op->>Con: Register device into Device Financing
+    Con->>AS: dispatchAction (REGISTER)
+    AS->>DB: milestone REQUESTED, set assigned_action_id
     AS->>Pr: enqueue REGISTER
-    Pr->>Ck: re-enqueue (no FCM)
-    Ck->>DB: state REGISTERED, milestone APPLIED
+    Pr->>Ck: re-enqueue (SYSTEM, no FCM)
+    Ck->>DB: state REGISTERED, milestone APPLIED, clear assigned_action_id
 
     DPC->>Ck: POST /v1/enroll (IMEI, FCM token, X-Internal-API-Key)
     Ck->>DB: verify REGISTERED, generate api_key (store SHA-256)
@@ -128,7 +179,7 @@ sequenceDiagram
 
 Bản xuất: `figures/sequence-enroll.png`, `figures/sequence-enroll.svg`.
 
-### 4.2 Luồng Lock và Unlock
+### 4.4 Luồng Lock và Unlock
 
 Operator phát hành hành động LOCK qua Admin Console. Dịch vụ resolver đặt khóa đồng thời bằng cách gán `assigned_action_id` với điều kiện trường này đang rỗng, ghi milestone REQUESTED và đẩy hành động vào hàng đợi. Processor gửi tín hiệu đánh thức qua FCM. Thiết bị gọi checkin để lấy lệnh, thực thi khóa màn hình, rồi gọi checkin lần nữa để báo kết quả; dịch vụ checkin ghi milestone APPLIED, chuyển trạng thái sang LOCKED và giải phóng khóa đồng thời. Luồng UNLOCK đối xứng, đưa thiết bị từ LOCKED trở lại ACTIVE.
 
@@ -164,7 +215,7 @@ sequenceDiagram
 
 Bản xuất: `figures/sequence-lock-unlock.png`, `figures/sequence-lock-unlock.svg`.
 
-### 4.3 Luồng Checkin theo mô hình Push kết hợp Pull
+### 4.5 Luồng Checkin theo mô hình Push kết hợp Pull
 
 Hệ thống truyền lệnh theo mô hình push kết hợp pull. Khi có lệnh cần gửi, processor gửi một data message qua FCM để đánh thức thiết bị; thiết bị nhận tín hiệu và chủ động gọi checkin để lấy lệnh. Ở nhánh pull, thiết bị cập nhật thời điểm checkin, nhận lệnh kèm chu kỳ checkin kế tiếp, thực thi lệnh và báo kết quả. Khi nhàn rỗi, thiết bị tự gọi checkin theo chu kỳ dài, còn khi có lệnh thì chu kỳ ngắn lại.
 
@@ -203,4 +254,4 @@ Bản xuất: `figures/sequence-checkin-push-pull.png`, `figures/sequence-checki
 
 ## Ghi chú
 
-Sáu sơ đồ trên phản ánh đúng kiến trúc và hành vi đã hiện thực, bao gồm mô hình ba dịch vụ, topology hai hàng đợi SQS, mẫu Single-Writer qua `assigned_action_id`, máy trạng thái sáu trạng thái và mười hành động, và mô hình truyền lệnh push kết hợp pull. Sơ đồ kiến trúc tổng thể được dựng từ tệp HTML tự chứa (nguồn tại `docs/architecture-diagram.html`, bản sao tại `figures/architecture-overview.html`). Bốn sơ đồ còn lại dùng Mermaid, nguồn lưu dưới dạng tệp `.mmd` trong thư mục `figures/` để tái tạo bản xuất khi cần.
+Tám sơ đồ trên phản ánh đúng kiến trúc và hành vi đã hiện thực, bao gồm mô hình ba dịch vụ, topology hai hàng đợi SQS, mẫu Single-Writer qua `assigned_action_id`, máy trạng thái sáu trạng thái và mười hành động, sự phụ thuộc của việc nạp thiết bị vào TAC, và mô hình truyền lệnh push kết hợp pull. Sơ đồ kiến trúc tổng thể được dựng từ tệp HTML tự chứa (nguồn tại `docs/architecture-diagram.html`, bản sao tại `figures/architecture-overview.html`). Bốn sơ đồ còn lại dùng Mermaid, nguồn lưu dưới dạng tệp `.mmd` trong thư mục `figures/` để tái tạo bản xuất khi cần.
