@@ -1,25 +1,15 @@
 %% Fluxion MDM - Device lifecycle state machine (6 states, 10 actions)
+%% Actor, service and template details are listed in the accompanying table.
 stateDiagram-v2
-    [*] --> IDLE: UPLOAD (system, inventory)
-    IDLE --> REGISTERED: REGISTER (operator)
-    REGISTERED --> ENROLLED: ENROLL (system)
-    ENROLLED --> ACTIVE: ACTIVATE (system)
-    ACTIVE --> LOCKED: LOCK (operator)
-    LOCKED --> ACTIVE: UNLOCK (operator)
+    direction TB
+    [*] --> IDLE: UPLOAD
+    IDLE --> REGISTERED: REGISTER
+    REGISTERED --> ENROLLED: ENROLL
+    ENROLLED --> ACTIVE: ACTIVATE
+    ACTIVE --> LOCKED: LOCK
+    LOCKED --> ACTIVE: UNLOCK
     ACTIVE --> ACTIVE: NOTIFY_FROM_ACTIVE
     LOCKED --> LOCKED: NOTIFY_FROM_LOCKED
-    ACTIVE --> RELEASED: RELEASE_FROM_ACTIVE (operator)
-    LOCKED --> RELEASED: RELEASE_FROM_LOCKED (operator)
+    ACTIVE --> RELEASED: RELEASE_FROM_ACTIVE
+    LOCKED --> RELEASED: RELEASE_FROM_LOCKED
     RELEASED --> [*]
-
-    note right of IDLE
-        UPLOAD belongs to the INVENTORY service.
-        The remaining actions belong to DEVICE_FINANCING.
-    end note
-    note left of LOCKED
-        NOTIFY_FROM_ACTIVE and NOTIFY_FROM_LOCKED
-        send a notification without changing state.
-    end note
-    note right of RELEASED
-        Terminal state. Check-in is rejected once RELEASED.
-    end note

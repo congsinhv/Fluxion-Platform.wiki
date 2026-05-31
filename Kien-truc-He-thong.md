@@ -60,34 +60,38 @@ Bản xuất: `figures/use-case.png`, `figures/use-case.svg`.
 
 ## 3. Sơ đồ máy trạng thái
 
-Toàn bộ vòng đời thiết bị được mô hình hóa thành một máy trạng thái với sáu trạng thái và mười hành động. Hành động UPLOAD thuộc nghiệp vụ quản lý kho, đưa thiết bị mới vào trạng thái IDLE; các hành động còn lại thuộc nghiệp vụ tài chính trả góp. Mỗi hành động có trạng thái nguồn và trạng thái đích xác định cùng một tác nhân chịu trách nhiệm là OPERATOR hoặc SYSTEM. Hai hành động NOTIFY gửi thông báo mà không đổi trạng thái. RELEASED là trạng thái kết thúc; sau khi vào RELEASED, các lần checkin tiếp theo bị từ chối. Mỗi lần chuyển trạng thái được ghi lại thành một milestone. Định nghĩa trạng thái và hành động được seed qua các migration 0003 và 0005.
+Toàn bộ vòng đời thiết bị được mô hình hóa thành một máy trạng thái với sáu trạng thái và mười hành động. Mỗi lần chuyển trạng thái được ghi lại thành một milestone. Định nghĩa trạng thái và hành động được seed qua các migration 0003 và 0005.
 
 ```mermaid
 stateDiagram-v2
-    [*] --> IDLE: UPLOAD (system, inventory)
-    IDLE --> REGISTERED: REGISTER (operator)
-    REGISTERED --> ENROLLED: ENROLL (system)
-    ENROLLED --> ACTIVE: ACTIVATE (system)
-    ACTIVE --> LOCKED: LOCK (operator)
-    LOCKED --> ACTIVE: UNLOCK (operator)
+    direction TB
+    [*] --> IDLE: UPLOAD
+    IDLE --> REGISTERED: REGISTER
+    REGISTERED --> ENROLLED: ENROLL
+    ENROLLED --> ACTIVE: ACTIVATE
+    ACTIVE --> LOCKED: LOCK
+    LOCKED --> ACTIVE: UNLOCK
     ACTIVE --> ACTIVE: NOTIFY_FROM_ACTIVE
     LOCKED --> LOCKED: NOTIFY_FROM_LOCKED
-    ACTIVE --> RELEASED: RELEASE_FROM_ACTIVE (operator)
-    LOCKED --> RELEASED: RELEASE_FROM_LOCKED (operator)
+    ACTIVE --> RELEASED: RELEASE_FROM_ACTIVE
+    LOCKED --> RELEASED: RELEASE_FROM_LOCKED
     RELEASED --> [*]
-
-    note right of IDLE
-        UPLOAD belongs to the INVENTORY service.
-        The remaining actions belong to DEVICE_FINANCING.
-    end note
-    note left of LOCKED
-        NOTIFY_FROM_ACTIVE and NOTIFY_FROM_LOCKED
-        send a notification without changing state.
-    end note
-    note right of RELEASED
-        Terminal state. Check-in is rejected once RELEASED.
-    end note
 ```
+
+Chi tiết từng hành động (nghiệp vụ, trạng thái nguồn và đích, tác nhân, yêu cầu mẫu thông báo) được liệt kê trong bảng dưới đây. UPLOAD thuộc nghiệp vụ quản lý kho, các hành động còn lại thuộc nghiệp vụ tài chính trả góp. Hai hành động NOTIFY gửi thông báo mà không đổi trạng thái. RELEASED là trạng thái kết thúc; sau khi vào RELEASED, các lần checkin tiếp theo bị từ chối.
+
+| Hành động | Nghiệp vụ | Trạng thái nguồn | Trạng thái đích | Tác nhân | Cần template |
+|---|---|---|---|---|---|
+| UPLOAD | INVENTORY | (khởi tạo) | IDLE | SYSTEM | Không |
+| REGISTER | DEVICE_FINANCING | IDLE | REGISTERED | OPERATOR | Không |
+| ENROLL | DEVICE_FINANCING | REGISTERED | ENROLLED | SYSTEM | Không |
+| ACTIVATE | DEVICE_FINANCING | ENROLLED | ACTIVE | SYSTEM | Có |
+| LOCK | DEVICE_FINANCING | ACTIVE | LOCKED | OPERATOR | Có |
+| UNLOCK | DEVICE_FINANCING | LOCKED | ACTIVE | OPERATOR | Có |
+| NOTIFY_FROM_ACTIVE | DEVICE_FINANCING | ACTIVE | ACTIVE (không đổi) | OPERATOR | Có |
+| NOTIFY_FROM_LOCKED | DEVICE_FINANCING | LOCKED | LOCKED (không đổi) | OPERATOR | Có |
+| RELEASE_FROM_ACTIVE | DEVICE_FINANCING | ACTIVE | RELEASED | OPERATOR | Không |
+| RELEASE_FROM_LOCKED | DEVICE_FINANCING | LOCKED | RELEASED | OPERATOR | Không |
 
 Bản xuất: `figures/state-machine.png`, `figures/state-machine.svg`.
 
