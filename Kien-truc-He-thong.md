@@ -1,6 +1,6 @@
 # Kiến trúc hệ thống và sơ đồ thiết kế
 
-Trang này mô tả kiến trúc tổng thể của hệ thống Fluxion và tập hợp năm sơ đồ thiết kế phục vụ Chương 2 của báo cáo. Các sơ đồ được viết bằng Mermaid và hiển thị trực tiếp trên GitHub wiki. Bản xuất PNG và SVG độ phân giải cao cho báo cáo được lưu trong thư mục `figures/` của wiki repo.
+Trang này mô tả kiến trúc tổng thể của hệ thống Fluxion và tập hợp sáu sơ đồ thiết kế phục vụ Chương 2 của báo cáo, gồm kiến trúc tổng thể, use case, máy trạng thái và ba sơ đồ tuần tự. Các sơ đồ được viết bằng Mermaid và hiển thị trực tiếp trên GitHub wiki. Bản xuất PNG và SVG độ phân giải cao cho báo cáo được lưu trong thư mục `figures/` của wiki repo.
 
 ## 1. Kiến trúc tổng thể
 
@@ -58,9 +58,42 @@ flowchart LR
 
 Bản xuất: `figures/use-case.png`, `figures/use-case.svg`.
 
-## 3. Sơ đồ tuần tự
+## 3. Sơ đồ máy trạng thái
 
-### 3.1 Luồng Enroll
+Toàn bộ vòng đời thiết bị được mô hình hóa thành một máy trạng thái với sáu trạng thái và mười hành động. Hành động UPLOAD thuộc nghiệp vụ quản lý kho, đưa thiết bị mới vào trạng thái IDLE; các hành động còn lại thuộc nghiệp vụ tài chính trả góp. Mỗi hành động có trạng thái nguồn và trạng thái đích xác định cùng một tác nhân chịu trách nhiệm là OPERATOR hoặc SYSTEM. Hai hành động NOTIFY gửi thông báo mà không đổi trạng thái. RELEASED là trạng thái kết thúc; sau khi vào RELEASED, các lần checkin tiếp theo bị từ chối. Mỗi lần chuyển trạng thái được ghi lại thành một milestone. Định nghĩa trạng thái và hành động được seed qua các migration 0003 và 0005.
+
+```mermaid
+stateDiagram-v2
+    [*] --> IDLE: UPLOAD (system, inventory)
+    IDLE --> REGISTERED: REGISTER (operator)
+    REGISTERED --> ENROLLED: ENROLL (system)
+    ENROLLED --> ACTIVE: ACTIVATE (system)
+    ACTIVE --> LOCKED: LOCK (operator)
+    LOCKED --> ACTIVE: UNLOCK (operator)
+    ACTIVE --> ACTIVE: NOTIFY_FROM_ACTIVE
+    LOCKED --> LOCKED: NOTIFY_FROM_LOCKED
+    ACTIVE --> RELEASED: RELEASE_FROM_ACTIVE (operator)
+    LOCKED --> RELEASED: RELEASE_FROM_LOCKED (operator)
+    RELEASED --> [*]
+
+    note right of IDLE
+        UPLOAD belongs to the INVENTORY service.
+        The remaining actions belong to DEVICE_FINANCING.
+    end note
+    note left of LOCKED
+        NOTIFY_FROM_ACTIVE and NOTIFY_FROM_LOCKED
+        send a notification without changing state.
+    end note
+    note right of RELEASED
+        Terminal state. Check-in is rejected once RELEASED.
+    end note
+```
+
+Bản xuất: `figures/state-machine.png`, `figures/state-machine.svg`.
+
+## 4. Sơ đồ tuần tự
+
+### 4.1 Luồng Enroll
 
 Thiết bị được nạp vào hệ thống qua hành động UPLOAD và chuyển sang trạng thái IDLE. Hành động REGISTER do hệ thống thực hiện đưa thiết bị sang REGISTERED. Sau đó ứng dụng DPC gọi endpoint enroll kèm IMEI, FCM token và khóa nội bộ; dịch vụ checkin kiểm tra điều kiện, sinh khóa API lưu dưới dạng băm, chuyển thiết bị sang ENROLLED và trả khóa API về thiết bị. Hệ thống tự động nối tiếp hành động ACTIVATE sau khi ENROLL được áp dụng.
 
@@ -91,7 +124,7 @@ sequenceDiagram
 
 Bản xuất: `figures/sequence-enroll.png`, `figures/sequence-enroll.svg`.
 
-### 3.2 Luồng Lock và Unlock
+### 4.2 Luồng Lock và Unlock
 
 Operator phát hành hành động LOCK qua Admin Console. Dịch vụ resolver đặt khóa đồng thời bằng cách gán `assigned_action_id` với điều kiện trường này đang rỗng, ghi milestone REQUESTED và đẩy hành động vào hàng đợi. Processor gửi tín hiệu đánh thức qua FCM. Thiết bị gọi checkin để lấy lệnh, thực thi khóa màn hình, rồi gọi checkin lần nữa để báo kết quả; dịch vụ checkin ghi milestone APPLIED, chuyển trạng thái sang LOCKED và giải phóng khóa đồng thời. Luồng UNLOCK đối xứng, đưa thiết bị từ LOCKED trở lại ACTIVE.
 
@@ -127,7 +160,7 @@ sequenceDiagram
 
 Bản xuất: `figures/sequence-lock-unlock.png`, `figures/sequence-lock-unlock.svg`.
 
-### 3.3 Luồng Checkin theo mô hình Push kết hợp Pull
+### 4.3 Luồng Checkin theo mô hình Push kết hợp Pull
 
 Hệ thống truyền lệnh theo mô hình push kết hợp pull. Khi có lệnh cần gửi, processor gửi một data message qua FCM để đánh thức thiết bị; thiết bị nhận tín hiệu và chủ động gọi checkin để lấy lệnh. Ở nhánh pull, thiết bị cập nhật thời điểm checkin, nhận lệnh kèm chu kỳ checkin kế tiếp, thực thi lệnh và báo kết quả. Khi nhàn rỗi, thiết bị tự gọi checkin theo chu kỳ dài, còn khi có lệnh thì chu kỳ ngắn lại.
 
@@ -166,4 +199,4 @@ Bản xuất: `figures/sequence-checkin-push-pull.png`, `figures/sequence-checki
 
 ## Ghi chú
 
-Năm sơ đồ trên phản ánh đúng kiến trúc đã hiện thực, bao gồm mô hình ba dịch vụ, topology hai hàng đợi SQS, mẫu Single-Writer qua `assigned_action_id`, và mô hình truyền lệnh push kết hợp pull. Sơ đồ kiến trúc tổng thể được dựng từ tệp HTML tự chứa (nguồn tại `docs/architecture-diagram.html`, bản sao tại `figures/architecture-overview.html`). Bốn sơ đồ còn lại dùng Mermaid, nguồn lưu dưới dạng tệp `.mmd` trong thư mục `figures/` để tái tạo bản xuất khi cần.
+Sáu sơ đồ trên phản ánh đúng kiến trúc và hành vi đã hiện thực, bao gồm mô hình ba dịch vụ, topology hai hàng đợi SQS, mẫu Single-Writer qua `assigned_action_id`, máy trạng thái sáu trạng thái và mười hành động, và mô hình truyền lệnh push kết hợp pull. Sơ đồ kiến trúc tổng thể được dựng từ tệp HTML tự chứa (nguồn tại `docs/architecture-diagram.html`, bản sao tại `figures/architecture-overview.html`). Bốn sơ đồ còn lại dùng Mermaid, nguồn lưu dưới dạng tệp `.mmd` trong thư mục `figures/` để tái tạo bản xuất khi cần.
