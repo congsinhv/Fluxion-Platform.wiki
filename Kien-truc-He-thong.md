@@ -82,8 +82,8 @@ Chi tiết từng hành động (nghiệp vụ, trạng thái nguồn và đích
 
 | Hành động | Nghiệp vụ | Trạng thái nguồn | Trạng thái đích | Tác nhân | Cần template |
 |---|---|---|---|---|---|
-| UPLOAD | INVENTORY | (khởi tạo) | IDLE | SYSTEM | Không |
-| REGISTER | DEVICE_FINANCING | IDLE | REGISTERED | OPERATOR | Không |
+| UPLOAD | INVENTORY | (khởi tạo) | IDLE | OPERATOR | Không |
+| REGISTER | INVENTORY | IDLE | REGISTERED | OPERATOR | Không |
 | ENROLL | DEVICE_FINANCING | REGISTERED | ENROLLED | SYSTEM | Không |
 | ACTIVATE | DEVICE_FINANCING | ENROLLED | ACTIVE | SYSTEM | Có |
 | LOCK | DEVICE_FINANCING | ACTIVE | LOCKED | OPERATOR | Có |
