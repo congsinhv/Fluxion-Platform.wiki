@@ -18,7 +18,7 @@ Dữ liệu nghiệp vụ lưu trong RDS PostgreSQL 15. Thông tin nhạy cảm 
 
 ![So do kien truc tong the Fluxion](https://raw.githubusercontent.com/wiki/congsinhv/Fluxion-Platform/figures/architecture-overview.png)
 
-Sơ đồ này được dựng từ tệp HTML tự chứa `docs/architecture-diagram.html` trong repo, với các icon dịch vụ AWS nhúng sẵn dạng data-URI. Bản sao lưu của tệp HTML đặt tại `figures/architecture-overview.html`, và bản xuất PNG độ phân giải cao (3200x2540) tại `figures/architecture-overview.png`. So với bản Mermaid trước đó, sơ đồ này dùng đúng bộ icon AWS và bố cục rõ ràng hơn, phù hợp đưa vào báo cáo.
+Sơ đồ này được dựng từ tệp HTML tự chứa `docs/architecture-diagram.html` trong repo, với các icon dịch vụ AWS nhúng sẵn dạng data-URI. Bản sao lưu của tệp HTML đặt tại `figures/architecture-overview.html`, và bản xuất PNG độ phân giải cao (3900x3375) tại `figures/architecture-overview.png`. Sơ đồ thể hiện đầy đủ năm Lambda (resolver, processor, enroll, checkin, applier): enroll và checkin là hai endpoint HTTP riêng biệt, processor đặt khóa đồng thời và ghi REQUESTED, còn applier là consumer của hàng đợi checkin và là bộ ghi chuyển trạng thái duy nhất. Sơ đồ dùng đúng bộ icon AWS Architecture Icons, phù hợp đưa vào báo cáo.
 
 ## 2. Sơ đồ Use Case
 
