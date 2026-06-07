@@ -2,13 +2,23 @@
 sequenceDiagram
     participant DPC as Android DPC
     participant Gw as API Gateway
-    participant Ck as checkin
+    participant En as enroll
     participant DB as RDS PostgreSQL
+    participant Q as SQS processor
+    participant Pr as processor
+    participant Qc as SQS checkin
+    participant Ap as applier
 
     DPC->>Gw: POST /v1/enroll (IMEI, FCM token, X-Internal-API-Key)
-    Gw->>Ck: invoke
-    Ck->>Ck: validate internal API key
-    Ck->>DB: verify device is REGISTERED
-    Ck->>DB: generate api_key (store SHA-256), state ENROLLED, milestone APPLIED
-    Ck-->>DPC: api_key + device_id
-    Note over Ck,DB: Auto-chain ACTIVATE after ENROLL APPLIED (device-bound, via FCM)
+    Gw->>En: invoke
+    En->>En: validate internal API key
+    En->>DB: verify device is REGISTERED
+    En->>DB: store api_key (SHA-256 hash) — no state flip, no milestone
+    En->>Q: enqueue ENROLL
+    En-->>DPC: api_key + device_id
+    Q->>Pr: receive ENROLL
+    Pr->>DB: FOR UPDATE, set assigned_action_id, milestone REQUESTED
+    Pr->>Qc: re-enqueue (SYSTEM action, no FCM)
+    Qc->>Ap: receive ENROLL
+    Ap->>DB: state REGISTERED to ENROLLED, milestone APPLIED, clear assigned_action_id
+    Note over Ap,DB: Auto-chain ACTIVATE after ENROLL APPLIED (device-bound, via FCM)

@@ -4,9 +4,11 @@ sequenceDiagram
     participant FCM as FCM
     participant Svc as FluxionFcmService (DPC)
     participant Wk as CheckinWorker (DPC)
-    participant Ck as checkin
-    participant DB as RDS PostgreSQL
     participant Ex as CommandExecutor (DPC)
+    participant Ck as checkin
+    participant Qc as SQS checkin
+    participant Ap as applier
+    participant DB as RDS PostgreSQL
 
     rect rgb(235, 244, 255)
     Note over Pr,Wk: Push path - a command is ready to send
@@ -16,14 +18,16 @@ sequenceDiagram
     end
 
     rect rgb(238, 248, 238)
-    Note over Wk,Ex: Pull path - device initiates the call
+    Note over Wk,Ap: Pull path - device initiates the call
     Wk->>Ck: POST /v1/checkin (heartbeat)
     Ck->>DB: update last_checkin_at, read pending command
     Ck-->>Wk: command + next_checkin_in
     Wk->>Ex: pass command
     Ex->>Ex: execute by action_type
     Ex->>Ck: POST /v1/checkin (command_result)
-    Ck->>DB: milestone APPLIED or FAILED
+    Ck->>Qc: enqueue ack (checkin no longer writes transitions)
+    Qc->>Ap: receive ack
+    Ap->>DB: milestone APPLIED or FAILED, flip state, clear lock
     end
 
     Note over Wk: Idle interval 3600s, pending interval 60s

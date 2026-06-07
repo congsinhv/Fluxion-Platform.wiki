@@ -54,7 +54,7 @@ Hệ thống quản lý vòng đời thiết bị theo hai nghiệp vụ là qu�
 
 | Mã | Yêu cầu | Hiện thực |
 |---|---|---|
-| FR-C1 | Định danh thiết bị theo IMEI 15 chữ số hợp lệ theo Luhn | kiểm tra IMEI khi upload, enroll, checkin |
+| FR-C1 | Định danh thiết bị theo IMEI gồm 15 chữ số | kiểm tra độ dài 15 và toàn chữ số khi upload, enroll, checkin |
 | FR-C2 | Quản lý mã TAC dùng để đối chiếu thông tin nhà sản xuất | bảng tac, các mutation TAC |
 | FR-C3 | Định nghĩa trạng thái, hành động và mẫu thông báo qua dữ liệu seed của migration | migration 0003, 0004, 0005 |
 
@@ -73,7 +73,7 @@ NFR-R1: Mỗi thiết bị chỉ cho phép một hành động trong tiến trì
 NFR-A1: Mọi lần chuyển trạng thái được ghi lại thành milestone bất biến với đầy đủ thông tin thiết bị, hành động, trạng thái nguồn, trạng thái đích, người yêu cầu, payload và thời điểm. Vòng đời chuẩn tạo ra mười milestone.
 
 ### 3.5 Khả năng mở rộng và vận hành
-NFR-O1: Phần backend triển khai theo mô hình serverless với ba hàm Lambda không trạng thái, tự mở rộng theo tải. NFR-O2: Toàn bộ hạ tầng triển khai tại vùng ap-southeast-1. NFR-O3: Cơ sở dữ liệu là PostgreSQL 15 trên RDS; môi trường phát triển dùng subnet công khai, môi trường production hướng tới subnet riêng tư truy cập qua bastion.
+NFR-O1: Phần backend triển khai theo mô hình serverless với năm hàm Lambda không trạng thái (resolver, processor, enroll, checkin, applier), tự mở rộng theo tải. NFR-O2: Toàn bộ hạ tầng triển khai tại vùng ap-southeast-1. NFR-O3: Cơ sở dữ liệu là PostgreSQL 15 trên RDS; môi trường phát triển dùng subnet công khai, môi trường production hướng tới subnet riêng tư truy cập qua bastion.
 
 ## 4. Ưu tiên hóa phạm vi theo MoSCoW
 

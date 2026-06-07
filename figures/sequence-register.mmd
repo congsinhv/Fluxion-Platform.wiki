@@ -7,14 +7,15 @@ sequenceDiagram
     participant Q as SQS processor
     participant Pr as processor
     participant Qc as SQS checkin
-    participant Ck as checkin
+    participant Ap as applier
 
     Op->>Con: Register device into Device Financing
     Con->>AS: dispatchAction (REGISTER)
-    AS->>DB: milestone REQUESTED, set assigned_action_id
+    AS->>DB: busy-read (reject if assigned_action_id set)
     AS->>Q: enqueue REGISTER
-    AS-->>Con: Milestone REQUESTED
+    AS-->>Con: accepted (REQUESTED pending)
     Q->>Pr: receive REGISTER
+    Pr->>DB: FOR UPDATE, set assigned_action_id, milestone REQUESTED
     Pr->>Qc: re-enqueue (SYSTEM action, no FCM)
-    Qc->>Ck: receive REGISTER
-    Ck->>DB: state IDLE to REGISTERED, milestone APPLIED, clear assigned_action_id
+    Qc->>Ap: receive REGISTER
+    Ap->>DB: state IDLE to REGISTERED, milestone APPLIED, clear assigned_action_id

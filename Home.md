@@ -26,7 +26,7 @@ Các trang dưới đây tóm tắt nền tảng công nghệ mà hệ thống s
 |---|---|
 | [Android Management API](Tech-Android-Management-API) | Mô hình EMM của Google, dùng làm tham chiếu (đề tài không sử dụng trực tiếp) |
 | [Android DevicePolicyManager](Tech-Android-DevicePolicyManager) | API quản trị mức hệ điều hành và chế độ Device Owner |
-| [AWS Lambda](Tech-AWS-Lambda) | Nền tảng tính toán không máy chủ cho ba service |
+| [AWS Lambda](Tech-AWS-Lambda) | Nền tảng tính toán không máy chủ cho năm service |
 | [AWS AppSync](Tech-AWS-AppSync) | Dịch vụ GraphQL quản lý cho Admin Console |
 | [Amazon SQS](Tech-Amazon-SQS) | Hàng đợi tin nhắn và topology hai hàng đợi |
 | [Firebase Cloud Messaging](Tech-Firebase-Cloud-Messaging) | Đẩy thông báo theo mô hình push kết hợp pull |

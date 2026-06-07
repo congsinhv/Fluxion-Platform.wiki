@@ -9,20 +9,24 @@ sequenceDiagram
     participant FCM as FCM
     participant DPC as Android DPC
     participant Ck as checkin
+    participant Qc as SQS checkin
+    participant Ap as applier
 
     Op->>Con: Choose Lock
     Con->>AS: dispatchAction (LOCK)
-    AS->>DB: set assigned_action_id (WHERE IS NULL)
-    Note over AS,DB: Single-Writer: one action per device
-    AS->>DB: milestone REQUESTED
+    AS->>DB: busy-read (reject if assigned_action_id set)
     AS->>Q: enqueue LOCK
-    AS-->>Con: Milestone REQUESTED
+    AS-->>Con: accepted (REQUESTED pending)
     Q->>Pr: receive LOCK
+    Pr->>DB: FOR UPDATE, set assigned_action_id (WHERE IS NULL), milestone REQUESTED
+    Note over Pr,DB: Single-Writer: one action per device
     Pr->>FCM: send wake
     FCM->>DPC: push
     DPC->>Ck: POST /v1/checkin (pull)
     Ck-->>DPC: command LOCK
     DPC->>DPC: startLockTask (lock screen)
     DPC->>Ck: POST /v1/checkin (command_result SUCCESS)
-    Ck->>DB: milestone APPLIED, state LOCKED, clear assigned_action_id
-    Note over Op,Ck: UNLOCK is symmetric: LOCKED back to ACTIVE
+    Ck->>Qc: enqueue ack
+    Qc->>Ap: receive ack
+    Ap->>DB: milestone APPLIED, state LOCKED, clear assigned_action_id
+    Note over Op,Ap: UNLOCK is symmetric: LOCKED back to ACTIVE

@@ -10,9 +10,9 @@ Hệ thống được tổ chức theo hướng serverless trên AWS, gồm ba l
 
 Ở lớp API, AWS AppSync cung cấp một điểm cuối GraphQL cho Admin Console, trong khi API Gateway cung cấp các endpoint REST dạng `/v1/*` cho thiết bị. Cognito đảm nhiệm xác thực cho AppSync.
 
-Lớp xử lý gồm ba hàm Lambda độc lập viết bằng Python. Dịch vụ resolver là direct Lambda resolver của AppSync, phục vụ truy vấn và mutation từ phía quản trị. Dịch vụ processor là consumer của SQS, đảm nhiệm gửi thông báo đẩy qua FCM. Dịch vụ checkin là một Lambda lưỡng chế: vừa là ứng dụng FastAPI thông qua Mangum để phục vụ HTTP cho thiết bị, vừa là consumer của SQS để ghi nhận các hành động hệ thống.
+Lớp xử lý gồm năm hàm Lambda độc lập viết bằng Python. Dịch vụ resolver là direct Lambda resolver của AppSync, phục vụ truy vấn và mutation từ phía quản trị; với mutation phát hành hành động, resolver chỉ kiểm tra nhanh trạng thái bận của thiết bị rồi đẩy vào hàng đợi. Dịch vụ processor là consumer của hàng đợi processor: dưới khóa hàng FOR UPDATE, nó đặt khóa đồng thời `assigned_action_id`, ghi milestone REQUESTED, rồi hoặc gửi thông báo đẩy qua FCM (hành động hướng thiết bị) hoặc chuyển tiếp sang hàng đợi checkin (hành động hệ thống). Dịch vụ enroll là một ứng dụng FastAPI qua Mangum chỉ phục vụ HTTP, đảm nhiệm endpoint `/v1/enroll`: xác thực khóa nội bộ, cấp khóa API cho thiết bị và đẩy hành động ENROLL vào hàng đợi (không tự ghi milestone hay đổi trạng thái). Dịch vụ checkin cũng là một ứng dụng FastAPI qua Mangum chỉ phục vụ HTTP, đảm nhiệm endpoint `/v1/checkin`: trả lệnh đang chờ cho thiết bị (PULL) và nhận kết quả thực thi (ACK) rồi đẩy sang hàng đợi checkin; checkin không còn là consumer của SQS. Dịch vụ applier là consumer của hàng đợi checkin và là bộ ghi chuyển trạng thái duy nhất: chỉ riêng applier ghi milestone APPLIED hoặc FAILED, đổi trạng thái thiết bị, giải phóng khóa đồng thời và tự nối tiếp ACTIVATE sau ENROLL.
 
-Về ranh giới giữa các dịch vụ, mỗi Lambda là một đơn vị triển khai tự chứa và sở hữu bản sao riêng của các tệp hạ tầng dùng chung. Việc giao tiếp giữa các dịch vụ đi qua hàng đợi tin nhắn thay vì gọi trực tiếp, nhằm giảm phụ thuộc. Hệ thống dùng hai hàng đợi SQS riêng biệt: hàng đợi `fluxion-action-processor` nhận hành động từ resolver và checkin để processor xử lý, còn hàng đợi `fluxion-action-checkin` nhận các hành động hệ thống từ processor để checkin xử lý. Việc tách hai hàng đợi là cần thiết vì nếu dùng một hàng đợi với lọc theo nội dung thì một Event Source Mapping không khớp có thể xóa mất message trước khi Event Source Mapping khớp kịp xử lý.
+Về ranh giới giữa các dịch vụ, mỗi Lambda là một đơn vị triển khai tự chứa và sở hữu bản sao riêng của các tệp hạ tầng dùng chung. Việc giao tiếp giữa các dịch vụ đi qua hàng đợi tin nhắn thay vì gọi trực tiếp, nhằm giảm phụ thuộc. Hệ thống dùng hai hàng đợi SQS riêng biệt: hàng đợi `fluxion-action-processor` nhận hành động cần khởi tạo từ resolver, enroll và applier (nối tiếp ACTIVATE) để processor xử lý, còn hàng đợi `fluxion-action-checkin` nhận hành động đã sẵn sàng áp dụng — gồm hành động hệ thống do processor chuyển tiếp và kết quả thực thi (ACK) do checkin đẩy lên — để applier xử lý. Việc tách hai hàng đợi là cần thiết vì nếu dùng một hàng đợi với lọc theo nội dung thì một Event Source Mapping không khớp có thể xóa mất message trước khi Event Source Mapping khớp kịp xử lý.
 
 Dữ liệu nghiệp vụ lưu trong RDS PostgreSQL 15. Thông tin nhạy cảm như credential cơ sở dữ liệu, khóa Firebase và khóa DPC dùng chung được quản lý qua Secrets Manager. Toàn bộ hạ tầng triển khai tại vùng ap-southeast-1.
 
@@ -22,7 +22,7 @@ Sơ đồ này được dựng từ tệp HTML tự chứa `docs/architecture-di
 
 ## 2. Sơ đồ Use Case
 
-Hệ thống có hai tác nhân. Operator là quản trị viên thao tác qua Admin Console, thực hiện các chức năng đăng nhập, nạp IMEI, xem và quản lý thiết bị, phát hành hành động, quản lý mẫu thông báo và mã TAC, cùng xem cấu hình. Thiết bị DPC đóng vai trò tác nhân hệ thống, thực hiện enroll, checkin định kỳ và theo tín hiệu FCM, và thực thi lệnh rồi báo kết quả.
+Hệ thống có hai tác nhân. Operator là quản trị viên thao tác qua Admin Console, thực hiện các chức năng đăng nhập, nạp IMEI, xem và quản lý thiết bị, phát hành hành động, quản lý mẫu thông báo và mã TAC, cùng xem cấu hình. Thiết bị DPC đóng vai trò tác nhân hệ thống, thực hiện enroll, checkin theo sự kiện (đánh thức qua FCM, sau khi thực thi lệnh, khi có mạng trở lại, khi khởi động ứng dụng) chứ không thăm dò định kỳ, và thực thi lệnh rồi báo kết quả.
 
 ```mermaid
 flowchart LR
@@ -39,7 +39,7 @@ flowchart LR
         UC7(["Manage TACs"])
         UC8(["View states and actions config"])
         UC9(["Enroll device"])
-        UC10(["Check in (periodic and FCM)"])
+        UC10(["Check in (event-driven:<br/>FCM wake, post-execute,<br/>back-online, app boot)"])
         UC11(["Execute command and report result"])
     end
 
@@ -151,7 +151,7 @@ Bản xuất: `figures/sequence-upload-device.png`, `figures/sequence-upload-dev
 
 ### 4.3 Luồng Register
 
-Sau khi thiết bị đã ở trong kho, quản trị viên đăng ký thiết bị vào nghiệp vụ tài chính bằng hành động REGISTER, đưa thiết bị từ IDLE sang REGISTERED. Resolver ghi milestone REQUESTED và đặt khóa đồng thời, rồi đẩy hành động vào hàng đợi processor. Vì REGISTER là hành động hệ thống, processor không gửi FCM mà chuyển tiếp hành động sang hàng đợi checkin; dịch vụ checkin ghi milestone APPLIED, chuyển trạng thái sang REGISTERED và giải phóng khóa đồng thời. Luồng này minh họa rõ topology hai hàng đợi cho các hành động hệ thống.
+Sau khi thiết bị đã ở trong kho, quản trị viên đăng ký thiết bị vào nghiệp vụ tài chính bằng hành động REGISTER, đưa thiết bị từ IDLE sang REGISTERED. Resolver chỉ kiểm tra nhanh trạng thái bận rồi đẩy hành động vào hàng đợi processor. Processor, dưới khóa hàng FOR UPDATE, đặt khóa đồng thời và ghi milestone REQUESTED; vì REGISTER là hành động hệ thống, processor không gửi FCM mà chuyển tiếp hành động sang hàng đợi checkin. Dịch vụ applier tiêu thụ hàng đợi checkin, ghi milestone APPLIED, chuyển trạng thái sang REGISTERED và giải phóng khóa đồng thời. Luồng này minh họa rõ topology hai hàng đợi cho các hành động hệ thống.
 
 ```mermaid
 sequenceDiagram
@@ -162,46 +162,57 @@ sequenceDiagram
     participant Q as SQS processor
     participant Pr as processor
     participant Qc as SQS checkin
-    participant Ck as checkin
+    participant Ap as applier
 
     Op->>Con: Register device into Device Financing
     Con->>AS: dispatchAction (REGISTER)
-    AS->>DB: milestone REQUESTED, set assigned_action_id
+    AS->>DB: busy-read (reject if assigned_action_id set)
     AS->>Q: enqueue REGISTER
-    AS-->>Con: Milestone REQUESTED
+    AS-->>Con: accepted (REQUESTED pending)
     Q->>Pr: receive REGISTER
+    Pr->>DB: FOR UPDATE, set assigned_action_id, milestone REQUESTED
     Pr->>Qc: re-enqueue (SYSTEM action, no FCM)
-    Qc->>Ck: receive REGISTER
-    Ck->>DB: state IDLE to REGISTERED, milestone APPLIED, clear assigned_action_id
+    Qc->>Ap: receive REGISTER
+    Ap->>DB: state IDLE to REGISTERED, milestone APPLIED, clear assigned_action_id
 ```
 
 Bản xuất: `figures/sequence-register.png`, `figures/sequence-register.svg`.
 
 ### 4.4 Luồng Enroll
 
-Sau khi thiết bị ở trạng thái REGISTERED, ứng dụng DPC tự gọi endpoint enroll qua API Gateway, kèm IMEI, FCM token và khóa nội bộ dùng chung. Dịch vụ checkin xác thực khóa nội bộ, kiểm tra thiết bị đang ở REGISTERED, sinh khóa API riêng cho thiết bị (lưu dưới dạng băm SHA-256), chuyển trạng thái sang ENROLLED và trả khóa API về thiết bị. Khóa API bản rõ chỉ được trả về một lần tại bước này. Sau khi ENROLL được áp dụng, hệ thống tự động nối tiếp hành động ACTIVATE theo cơ chế hành động hướng thiết bị qua FCM.
+Sau khi thiết bị ở trạng thái REGISTERED, ứng dụng DPC tự gọi endpoint enroll qua API Gateway, kèm IMEI, FCM token và khóa nội bộ dùng chung. Dịch vụ enroll xác thực khóa nội bộ, kiểm tra thiết bị đang ở REGISTERED, sinh khóa API riêng cho thiết bị (lưu dưới dạng băm SHA-256) và trả khóa API về thiết bị; khóa API bản rõ chỉ được trả về một lần tại bước này. Bản thân enroll không ghi milestone hay đổi trạng thái mà đẩy hành động ENROLL vào hàng đợi processor: processor đặt khóa đồng thời và ghi milestone REQUESTED, rồi chuyển tiếp sang hàng đợi checkin để applier ghi milestone APPLIED và chuyển trạng thái sang ENROLLED. Sau khi ENROLL được áp dụng, applier tự động nối tiếp hành động ACTIVATE theo cơ chế hành động hướng thiết bị qua FCM.
 
 ```mermaid
 sequenceDiagram
     participant DPC as Android DPC
     participant Gw as API Gateway
-    participant Ck as checkin
+    participant En as enroll
     participant DB as RDS PostgreSQL
+    participant Q as SQS processor
+    participant Pr as processor
+    participant Qc as SQS checkin
+    participant Ap as applier
 
     DPC->>Gw: POST /v1/enroll (IMEI, FCM token, X-Internal-API-Key)
-    Gw->>Ck: invoke
-    Ck->>Ck: validate internal API key
-    Ck->>DB: verify device is REGISTERED
-    Ck->>DB: generate api_key (store SHA-256), state ENROLLED, milestone APPLIED
-    Ck-->>DPC: api_key + device_id
-    Note over Ck,DB: Auto-chain ACTIVATE after ENROLL APPLIED (device-bound, via FCM)
+    Gw->>En: invoke
+    En->>En: validate internal API key
+    En->>DB: verify device is REGISTERED
+    En->>DB: store api_key (SHA-256 hash) — no state flip, no milestone
+    En->>Q: enqueue ENROLL
+    En-->>DPC: api_key + device_id
+    Q->>Pr: receive ENROLL
+    Pr->>DB: FOR UPDATE, set assigned_action_id, milestone REQUESTED
+    Pr->>Qc: re-enqueue (SYSTEM action, no FCM)
+    Qc->>Ap: receive ENROLL
+    Ap->>DB: state REGISTERED to ENROLLED, milestone APPLIED, clear assigned_action_id
+    Note over Ap,DB: Auto-chain ACTIVATE after ENROLL APPLIED (device-bound, via FCM)
 ```
 
 Bản xuất: `figures/sequence-enroll.png`, `figures/sequence-enroll.svg`.
 
 ### 4.5 Luồng Lock và Unlock
 
-Operator phát hành hành động LOCK qua Admin Console. Dịch vụ resolver đặt khóa đồng thời bằng cách gán `assigned_action_id` với điều kiện trường này đang rỗng, ghi milestone REQUESTED và đẩy hành động vào hàng đợi. Processor gửi tín hiệu đánh thức qua FCM. Thiết bị gọi checkin để lấy lệnh, thực thi khóa màn hình, rồi gọi checkin lần nữa để báo kết quả; dịch vụ checkin ghi milestone APPLIED, chuyển trạng thái sang LOCKED và giải phóng khóa đồng thời. Luồng UNLOCK đối xứng, đưa thiết bị từ LOCKED trở lại ACTIVE.
+Operator phát hành hành động LOCK qua Admin Console. Resolver chỉ kiểm tra nhanh trạng thái bận rồi đẩy hành động vào hàng đợi processor. Processor, dưới khóa hàng FOR UPDATE, đặt khóa đồng thời bằng cách gán `assigned_action_id` với điều kiện trường này đang rỗng, ghi milestone REQUESTED rồi gửi tín hiệu đánh thức qua FCM. Thiết bị gọi checkin để lấy lệnh, thực thi khóa màn hình, rồi gọi checkin lần nữa để báo kết quả; checkin đẩy kết quả sang hàng đợi checkin để applier ghi milestone APPLIED, chuyển trạng thái sang LOCKED và giải phóng khóa đồng thời. Luồng UNLOCK đối xứng, đưa thiết bị từ LOCKED trở lại ACTIVE.
 
 ```mermaid
 sequenceDiagram
@@ -214,23 +225,27 @@ sequenceDiagram
     participant FCM as FCM
     participant DPC as Android DPC
     participant Ck as checkin
+    participant Qc as SQS checkin
+    participant Ap as applier
 
     Op->>Con: Choose Lock
     Con->>AS: dispatchAction (LOCK)
-    AS->>DB: set assigned_action_id (WHERE IS NULL)
-    Note over AS,DB: Single-Writer: one action per device
-    AS->>DB: milestone REQUESTED
+    AS->>DB: busy-read (reject if assigned_action_id set)
     AS->>Q: enqueue LOCK
-    AS-->>Con: Milestone REQUESTED
+    AS-->>Con: accepted (REQUESTED pending)
     Q->>Pr: receive LOCK
+    Pr->>DB: FOR UPDATE, set assigned_action_id (WHERE IS NULL), milestone REQUESTED
+    Note over Pr,DB: Single-Writer: one action per device
     Pr->>FCM: send wake
     FCM->>DPC: push
     DPC->>Ck: POST /v1/checkin (pull)
     Ck-->>DPC: command LOCK
     DPC->>DPC: startLockTask (lock screen)
     DPC->>Ck: POST /v1/checkin (command_result SUCCESS)
-    Ck->>DB: milestone APPLIED, state LOCKED, clear assigned_action_id
-    Note over Op,Ck: UNLOCK is symmetric: LOCKED back to ACTIVE
+    Ck->>Qc: enqueue ack
+    Qc->>Ap: receive ack
+    Ap->>DB: milestone APPLIED, state LOCKED, clear assigned_action_id
+    Note over Op,Ap: UNLOCK is symmetric: LOCKED back to ACTIVE
 ```
 
 Bản xuất: `figures/sequence-lock-unlock.png`, `figures/sequence-lock-unlock.svg`.
@@ -245,9 +260,11 @@ sequenceDiagram
     participant FCM as FCM
     participant Svc as FluxionFcmService (DPC)
     participant Wk as CheckinWorker (DPC)
-    participant Ck as checkin
-    participant DB as RDS PostgreSQL
     participant Ex as CommandExecutor (DPC)
+    participant Ck as checkin
+    participant Qc as SQS checkin
+    participant Ap as applier
+    participant DB as RDS PostgreSQL
 
     rect rgb(235, 244, 255)
     Note over Pr,Wk: Push path - a command is ready to send
@@ -257,14 +274,16 @@ sequenceDiagram
     end
 
     rect rgb(238, 248, 238)
-    Note over Wk,Ex: Pull path - device initiates the call
+    Note over Wk,Ap: Pull path - device initiates the call
     Wk->>Ck: POST /v1/checkin (heartbeat)
     Ck->>DB: update last_checkin_at, read pending command
     Ck-->>Wk: command + next_checkin_in
     Wk->>Ex: pass command
     Ex->>Ex: execute by action_type
     Ex->>Ck: POST /v1/checkin (command_result)
-    Ck->>DB: milestone APPLIED or FAILED
+    Ck->>Qc: enqueue ack (checkin no longer writes transitions)
+    Qc->>Ap: receive ack
+    Ap->>DB: milestone APPLIED or FAILED, flip state, clear lock
     end
 
     Note over Wk: Idle interval 3600s, pending interval 60s
@@ -274,4 +293,6 @@ Bản xuất: `figures/sequence-checkin-push-pull.png`, `figures/sequence-checki
 
 ## Ghi chú
 
-Chín sơ đồ trên phản ánh đúng kiến trúc và hành vi đã hiện thực, bao gồm mô hình ba dịch vụ, topology hai hàng đợi SQS, mẫu Single-Writer qua `assigned_action_id`, máy trạng thái sáu trạng thái và mười hành động, sự phụ thuộc của việc nạp thiết bị vào TAC, và mô hình truyền lệnh push kết hợp pull. Sơ đồ kiến trúc tổng thể được dựng từ tệp HTML tự chứa (nguồn tại `docs/architecture-diagram.html`, bản sao tại `figures/architecture-overview.html`). Bốn sơ đồ còn lại dùng Mermaid, nguồn lưu dưới dạng tệp `.mmd` trong thư mục `figures/` để tái tạo bản xuất khi cần.
+Chín sơ đồ trên phản ánh đúng kiến trúc và hành vi đã hiện thực, bao gồm mô hình năm dịch vụ (resolver, processor, enroll, checkin, applier), topology hai hàng đợi SQS, mẫu Single-Writer trong đó processor đặt khóa `assigned_action_id` còn applier là bộ ghi chuyển trạng thái duy nhất, máy trạng thái sáu trạng thái và mười hành động, sự phụ thuộc của việc nạp thiết bị vào TAC, và mô hình truyền lệnh push kết hợp pull. Sơ đồ kiến trúc tổng thể được dựng từ tệp HTML tự chứa (nguồn tại `docs/architecture-diagram.html`, bản sao tại `figures/architecture-overview.html`). Tám sơ đồ còn lại dùng Mermaid, nguồn lưu dưới dạng tệp `.mmd` trong thư mục `figures/` để tái tạo bản xuất khi cần.
+
+> Lưu ý: các tệp xuất PNG/SVG trong `figures/` cho bốn sơ đồ tuần tự register, enroll, lock-unlock và checkin được tạo từ phiên bản kiến trúc ba dịch vụ trước đây. Sau khi cập nhật khối Mermaid ở trên (và các tệp `.mmd` tương ứng), cần render lại bốn tệp xuất này để bản đưa vào báo cáo khớp với kiến trúc năm dịch vụ.
