@@ -26,6 +26,20 @@ Tác giả đầu là Urnikienė. Phiếu công việc ghi "Atanasov" (tác gi�
 
 [7] S. S. M. Tariq, A. Al Zein, S. S. Vaidya, A. Khanolkar, Z. Song, and P. Roy, "Efficient serverless cold start: Reducing library loading overhead by profile-guided optimization," in *Proc. 2025 IEEE 45th Int. Conf. on Distributed Computing Systems (ICDCS)*, 2025, doi: 10.1109/ICDCS63083.2025.00037.
 
+## Nguồn web (IEEE, dùng cho Chương 1)
+
+Các nguồn web dưới đây được truy cập ngày 29/05/2026, dùng cho phần khảo sát MDM và giới thiệu Android DPC trong Chương 1.
+
+[8] Scalefusion, "Android device owner mode," ProMobi Technologies, 2026. [Online]. Available: https://blog.scalefusion.com/android-device-owner-mode/. [Accessed: May 29, 2026].
+
+[9] Hexnode, "Hexnode UEM pricing," Mitsogo Inc., 2026. [Online]. Available: https://www.hexnode.com/mobile-device-management/pricing/. [Accessed: May 29, 2026].
+
+[10] Esper, "Pricing," Esper.io, 2026. [Online]. Available: https://www.esper.io/pricing. [Accessed: May 29, 2026].
+
+[11] Google, "Android Management API," Android Developers, 2026. [Online]. Available: https://developers.google.com/android/management. [Accessed: May 29, 2026].
+
+[12] Google, "DevicePolicyManager," Android Developers, 2026. [Online]. Available: https://developer.android.com/reference/android/app/admin/DevicePolicyManager. [Accessed: May 29, 2026].
+
 ## Nguồn khảo sát thị trường
 
 Danh sách URL chính thức của Scalefusion, Hexnode và Esper kèm ngày truy cập được liệt kê trong mục Nguồn tham khảo của trang [Khảo sát MDM thương mại](MDM-Commercial-Comparison).

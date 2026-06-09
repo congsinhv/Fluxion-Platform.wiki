@@ -1,99 +1,82 @@
-# Chương 1: Tổng quan
+# CHƯƠNG 1. TỔNG QUAN
 
-Bản thảo Chương 1 của báo cáo đồ án tốt nghiệp, được biên soạn từ đề cương và kết quả nghiên cứu tài liệu, khảo sát thị trường cùng đặc tả yêu cầu đã thực hiện. Các trích dẫn theo số trong dấu ngoặc vuông tham chiếu tới trang [Danh mục tài liệu tham khảo](References).
+*Đề tài: Thiết kế và xây dựng hệ thống quản lý thiết bị di động hướng sự kiện trên nền tảng đám mây.*
+*Các trích dẫn dạng [x] tham chiếu tới Tài liệu tham khảo.*
 
 ## 1.1 Giới thiệu đề tài
 
 ### 1.1.1 Bối cảnh và thực trạng quản lý thiết bị di động
 
-Trong những năm gần đây, thị trường cho thuê và trả góp thiết bị điện tử tại Việt Nam phát triển nhanh, đặc biệt với điện thoại thông minh. Nhiều công ty tài chính và hệ thống bán lẻ triển khai các gói trả góp với thủ tục đơn giản nhằm tiếp cận nhóm khách hàng trẻ hoặc nhóm chưa đủ khả năng thanh toán toàn bộ chi phí thiết bị ngay từ đầu. Xu hướng này làm số lượng hợp đồng tăng đáng kể qua từng năm, nhưng đồng thời kéo theo nhiều vấn đề trong công tác quản lý thiết bị và kiểm soát rủi ro.
+Vài năm trở lại đây, mua điện thoại trả góp đã trở thành một hình thức quen thuộc ở Việt Nam. Các công ty tài chính và chuỗi bán lẻ liên tục mở rộng những gói trả góp thủ tục gọn nhẹ để với tới nhóm khách hàng trẻ hoặc chưa đủ khả năng chi trả trọn gói ngay từ đầu. Số hợp đồng vì thế tăng nhanh, nhưng đi kèm là một bài toán vận hành không nhỏ: làm sao kiểm soát được hàng nghìn thiết bị đã nằm trong tay khách hàng.
 
-Trên thực tế, không ít trường hợp khách hàng ngừng thanh toán nhưng thiết bị vẫn tiếp tục được sử dụng bình thường. Việc thu hồi thiết bị theo cách thủ công thường mất nhiều thời gian và phát sinh chi phí vận hành. Nhiều doanh nghiệp hiện vẫn quản lý thiết bị theo cách rời rạc, thiếu một hệ thống tập trung để theo dõi trạng thái thiết bị từ lúc nhập kho, bàn giao cho khách hàng, cho đến khi hợp đồng được tất toán. Khoảng trống này tạo ra nhu cầu thực tế về một nền tảng quản lý vòng đời thiết bị có khả năng kiểm soát thiết bị từ xa.
+Vấn đề lộ rõ nhất khi khách hàng ngừng trả góp giữa chừng. Thiết bị vẫn chạy bình thường, còn doanh nghiệp gần như không có cách nào can thiệp từ xa, và việc thu hồi thủ công vừa chậm vừa tốn kém. Phần lớn doanh nghiệp hiện vẫn theo dõi thiết bị một cách rời rạc, mỗi nơi một bảng tính và một quy trình riêng, mà thiếu một hệ thống tập trung nắm được thiết bị đang ở giai đoạn nào, từ lúc nhập kho, bàn giao cho khách, cho đến khi tất toán hợp đồng. Chính khoảng trống này đặt ra nhu cầu về một nền tảng quản lý vòng đời thiết bị có khả năng khóa, mở và thu hồi từ xa.
 
-Quản lý thiết bị di động, gọi tắt là MDM (Mobile Device Management), là mô hình cho phép doanh nghiệp quản lý và điều khiển thiết bị di động từ xa thông qua một hệ thống tập trung. Mô hình này xuất hiện từ sớm trong môi trường doanh nghiệp và ngày càng phổ biến khi số lượng thiết bị Android và iOS tăng nhanh. Trên thị trường hiện nay đã có nhiều nền tảng MDM thương mại như Scalefusion, Hexnode và Esper, cùng với Android Management API do Google cung cấp đóng vai trò mô hình tham chiếu cho cơ chế Device Policy Controller trên Android. Các giải pháp này có độ ổn định cao và hỗ trợ nhiều tính năng quản trị thiết bị, tuy nhiên chi phí triển khai thường khá lớn nếu áp dụng cho mô hình trả góp, nơi chi phí trên mỗi thiết bị cần được tối ưu để bảo đảm hiệu quả kinh doanh.
+Hướng giải quyết cho lớp bài toán đó là quản lý thiết bị di động (Mobile Device Management, viết tắt MDM): doanh nghiệp điều khiển thiết bị từ xa qua một hệ thống trung tâm. Ngoài các nền tảng thương mại, giới nghiên cứu cũng đề xuất nhiều khung kiểm soát an toàn cho thiết bị do người dùng quản lý [3]. Thị trường hiện không thiếu lựa chọn thương mại như Scalefusion, Hexnode hay Esper, bên cạnh Android Management API mà Google dùng làm chuẩn tham chiếu cho cơ chế Device Policy Controller [11]. Những nền tảng này ổn định và giàu tính năng, song giá thường tính theo đầu thiết bị mỗi tháng, một mức chi phí khó kham với mô hình trả góp, nơi lợi nhuận trên mỗi máy vốn đã mỏng.
 
-Song song với sự phát triển của MDM, các dịch vụ điện toán đám mây theo hướng serverless trên nền tảng AWS đã trở nên phổ biến và dễ tiếp cận hơn đối với các nhóm phát triển trong nước. Những dịch vụ như AWS Lambda, AWS AppSync và Amazon SQS cho phép xây dựng hệ thống có khả năng mở rộng linh hoạt mà không cần đầu tư hạ tầng máy chủ cố định ngay từ đầu. Điều này tạo điều kiện phù hợp để nghiên cứu và xây dựng một nền tảng MDM với chi phí thấp hơn nhưng vẫn đáp ứng các yêu cầu quản lý thiết bị từ xa.
+Trong khi đó, các dịch vụ điện toán đám mây theo hướng serverless trên AWS lại ngày càng dễ tiếp cận với đội ngũ phát triển trong nước. Lambda, AppSync hay SQS cho phép dựng một hệ thống co giãn theo tải mà không phải bỏ vốn cho máy chủ cố định ngay từ đầu, trả phí gần như đúng theo lượng dùng. Đây là điều kiện thuận lợi để tự xây một nền tảng MDM gọn, rẻ và đủ dùng cho bài toán trả góp, thay vì mua giải pháp đóng gói.
 
-Về khía cạnh kỹ thuật của nền tảng Android, các nghiên cứu gần đây cho thấy mô hình cấp quyền của Android liên tục thay đổi nhằm cân bằng giữa khả năng quản trị và quyền riêng tư của người dùng [2], trong khi các kỹ thuật phân tích động cũng chỉ ra nhiều mối đe dọa ở mức thời gian chạy mà một ứng dụng thông thường khó kiểm soát [1]. Bối cảnh này củng cố lựa chọn xây dựng một ứng dụng quản trị hoạt động ở chế độ Device Owner, tức nắm quyền điều khiển ở mức hệ điều hành, thay vì chỉ dựa vào các quyền hạn thông thường.
+Về mặt nền tảng Android, lựa chọn kỹ thuật của đề tài còn dựa trên một thực tế: mô hình cấp quyền của Android thay đổi liên tục qua từng phiên bản để cân giữa nhu cầu quản trị và quyền riêng tư người dùng [2], trong khi nhiều mối đe dọa ở mức thời gian chạy nằm ngoài tầm với của một ứng dụng quyền thường [1]. Muốn khóa hay thu hồi thiết bị một cách đáng tin cậy, ứng dụng buộc phải nắm quyền ở mức hệ điều hành, tức chạy dưới chế độ Device Owner [12], chứ không thể trông vào các quyền thông thường.
 
 ### 1.1.2 Vấn đề và thách thức đặt ra
 
-Từ bối cảnh trên, đề tài xác định một số vấn đề và thách thức chính cần giải quyết.
+Từ bối cảnh trên, đề tài khoanh lại những thách thức cốt lõi mà một hệ thống như vậy phải vượt qua.
 
-Thứ nhất là chi phí. Các nền tảng MDM thương mại thường tính phí theo từng thiết bị mỗi tháng, dẫn đến tổng chi phí lớn khi quy mô đội thiết bị tăng. Với biên lợi nhuận mỏng của mô hình trả góp, chi phí này có thể vượt ngưỡng chấp nhận được. Do đó cần một giải pháp có chi phí vận hành thấp và có thể tự triển khai.
+Trước hết là chi phí. Vì phí của các nền tảng thương mại nhân theo số thiết bị mỗi tháng, tổng chi phí phình lên rất nhanh khi đội thiết bị mở rộng; với biên lợi nhuận mỏng của trả góp, đây là rào cản thực sự. Hệ thống do đó cần rẻ khi vận hành và có thể tự triển khai, không phụ thuộc giấy phép bên thứ ba.
 
-Thứ hai là khả năng quản lý vòng đời thiết bị một cách nhất quán. Hệ thống cần theo dõi thiết bị qua đầy đủ các giai đoạn từ nhập kho, đăng ký, kích hoạt, khóa, mở khóa cho đến khi gỡ khỏi chương trình. Mỗi giai đoạn cần được mô hình hóa rõ ràng và ghi nhận để phục vụ truy vết.
+Tiếp đến là tính nhất quán của vòng đời thiết bị. Một chiếc máy đi qua nhiều giai đoạn: nhập kho, đăng ký vào hợp đồng, kích hoạt, khóa khi trễ hạn, mở lại sau khi thanh toán, rồi gỡ khỏi chương trình. Mỗi bước chuyển cần được định nghĩa rạch ròi và lưu vết đầy đủ, nếu không trạng thái thiết bị sẽ sớm rối loạn.
 
-Thứ ba là truyền lệnh thời gian thực tới thiết bị qua mạng di động. Thiết bị có thể nằm sau NAT hoặc bị giới hạn bởi cơ chế tiết kiệm pin của Android, nên việc duy trì một kết nối liên tục là không thực tế. Hệ thống cần một cơ chế truyền lệnh vừa tiết kiệm tài nguyên vừa hoạt động ổn định.
+Khó hơn cả là truyền lệnh tới thiết bị qua mạng di động. Máy có thể nằm sau NAT hoặc bị Android giới hạn vì cơ chế tiết kiệm pin, nên duy trì một kết nối thường trực là không khả thi. Hệ thống cần một cách đánh thức và gửi lệnh vừa nhẹ về tài nguyên, vừa đủ ổn định để lệnh tới nơi trong vài giây.
 
-Thứ tư là quyền điều khiển ở mức hệ điều hành. Để thực hiện các thao tác như khóa thiết bị hay gỡ thiết bị, ứng dụng quản trị cần quyền Device Owner, đồng thời phải tuân thủ các ràng buộc về quyền mà nền tảng Android áp đặt qua từng phiên bản.
-
-Thứ năm là xử lý đồng thời. Khi nhiều yêu cầu vận hành được gửi tới cùng một thiết bị, hệ thống cần bảo đảm tính nhất quán và tránh tình trạng tranh chấp.
-
-Thứ sáu là khả năng truy vết. Mọi thao tác quản trị quan trọng cần được ghi lại để hỗ trợ kiểm tra và gỡ lỗi khi cần thiết.
+Ba ràng buộc còn lại gắn với độ tin cậy ở phía sau. Mọi thao tác khóa hay gỡ đều đòi quyền Device Owner, kèm theo nghĩa vụ tuân thủ các giới hạn quyền mà Android siết dần qua từng API level. Khi nhiều lệnh cùng dồn về một thiết bị, hệ thống phải tránh tranh chấp để trạng thái không bị ghi đè sai. Và sau cùng, mọi hành động quản trị quan trọng đều cần được ghi lại, vừa để đối soát với khách hàng, vừa để truy vết khi có sự cố.
 
 ### 1.1.3 Khảo sát giải pháp MDM hiện có
 
-Để định vị đề tài, một khảo sát ba nền tảng MDM thương mại phổ biến đã được thực hiện, chi tiết được trình bày trong trang [Khảo sát MDM thương mại](MDM-Commercial-Comparison). Phần này tóm tắt các kết quả chính.
+Để định vị chỗ đứng cho đề tài, ba nền tảng MDM phổ biến đã được khảo sát, với câu hỏi trọng tâm: chúng có phục vụ được kịch bản khóa thiết bị theo hợp đồng trả góp với chi phí hợp lý hay không.
 
-Scalefusion có mức giá khởi điểm thấp, hỗ trợ chế độ Device Owner đầy đủ và cho phép triển khai tại chỗ. Hạn chế chính là bảng giá chi tiết không công khai đầy đủ và không có tài liệu công khai về khả năng khóa thiết bị theo hợp đồng trả góp. Hexnode công khai bảng giá rõ ràng và hỗ trợ nhiều phương thức provisioning, nhưng khả năng triển khai tại chỗ còn ở giai đoạn phát triển và cũng không công bố chức năng khóa theo trả góp. Esper định hướng tự động hóa kiểu DevOps cho các đội thiết bị AOSP chuyên dụng, có bảng giá công khai nhưng yêu cầu số lượng thiết bị tối thiểu và kiến trúc thuần đám mây khó tùy biến cho các kịch bản chuyên biệt.
+Scalefusion có giá khởi điểm thấp, hỗ trợ Device Owner đầy đủ và cho phép triển khai tại chỗ, nhưng bảng giá chi tiết lại không công khai trọn vẹn và không có tài liệu về chức năng khóa theo trả góp [8]. Hexnode minh bạch hơn về giá và hỗ trợ nhiều cách provisioning, song khả năng triển khai tại chỗ vẫn đang hoàn thiện và cũng bỏ ngỏ tính năng khóa theo hợp đồng [9]. Esper đi theo hướng tự động hóa kiểu DevOps cho các đội thiết bị AOSP chuyên dụng; giá công khai nhưng đòi số lượng thiết bị tối thiểu và kiến trúc thuần đám mây của nó khó uốn theo những kịch bản riêng [10]. Android Management API của Google không nằm trong nhóm so sánh trực tiếp mà chỉ được dùng làm mô hình tham chiếu cho cơ chế DPC [11], bởi đề tài chọn tự xây ứng dụng DPC thay vì phụ thuộc dịch vụ này.
 
-Bên cạnh ba nền tảng thương mại, Android Management API của Google được dùng làm mô hình tham chiếu cho cơ chế Device Policy Controller, mặc dù đề tài không sử dụng trực tiếp dịch vụ này mà tự xây dựng một ứng dụng DPC riêng.
-
-Kết quả khảo sát cho thấy một khoảng trống chung: không nền tảng nào trong số được khảo sát công khai chức năng khóa thiết bị theo hợp đồng trả góp, và tất cả đều có mức phụ thuộc nhà cung cấp cao cùng chi phí theo giấy phép trên mỗi thiết bị. Đây chính là cơ sở để đề tài định vị một giải pháp chuyên biệt, chi phí thấp và có khả năng tùy biến cao cho bài toán quản lý thiết bị trong mô hình trả góp và quản lý kho.
+Điểm chung rút ra khá rõ: không nền tảng nào trong số được khảo sát công khai chức năng khóa thiết bị theo hợp đồng trả góp, và tất cả đều buộc người dùng vào mức phụ thuộc nhà cung cấp cao cùng chi phí theo đầu thiết bị. Khoảng trống đó chính là lý do đề tài hướng tới một giải pháp chuyên biệt, chi phí thấp và dễ tùy biến cho riêng bài toán quản lý kho và trả góp. Bảng 1.1 tổng hợp chi tiết so sánh ba nền tảng.
 
 ## 1.2 Mục tiêu, phạm vi, đối tượng và phương pháp nghiên cứu
 
 ### 1.2.1 Mục tiêu nghiên cứu
 
-Đề tài hướng đến việc xây dựng và thử nghiệm một hệ thống MDM phục vụ cho bài toán quản lý thiết bị trong mô hình tài chính trả góp. Cụ thể, đề tài đặt ra năm mục tiêu chính.
+Đích đến của đề tài là xây dựng và thử nghiệm một hệ thống MDM phục vụ bài toán quản lý thiết bị trong mô hình tài chính trả góp. Năm mục tiêu cụ thể được đặt ra như sau.
 
-Mục tiêu thứ nhất là khảo sát các kiến trúc MDM thương mại hiện có và các dịch vụ serverless trên AWS gồm Lambda, AppSync, SQS, Cognito và RDS, nhằm lựa chọn hướng triển khai phù hợp với phạm vi và thời gian thực hiện của đồ án.
-
-Mục tiêu thứ hai là phân tích bài toán quản lý vòng đời thiết bị trong hai nghiệp vụ là quản lý kho và cho thuê hoặc trả góp, từ đó mô hình hóa thành sáu trạng thái và mười hành động vận hành tương ứng.
-
-Mục tiêu thứ ba là thiết kế kiến trúc backend tách thành ba dịch vụ độc lập gồm resolver, processor và checkin, giao tiếp qua hàng đợi tin nhắn Amazon SQS. Hệ thống áp dụng mẫu Single-Writer ở tầng cơ sở dữ liệu, trong đó tại một thời điểm chỉ một hành động được gán quyền xử lý cho một thiết bị thông qua trường assigned_action_id, nhằm giảm nguy cơ tranh chấp khi nhiều yêu cầu được gửi đồng thời.
-
-Mục tiêu thứ tư là xây dựng đầy đủ ba thành phần phần mềm gồm Web Admin Console phát triển bằng React và Apollo, backend serverless trên AWS Lambda, AppSync và RDS PostgreSQL, cùng ứng dụng Android Device Policy Controller phát triển bằng Kotlin và Jetpack Compose có tích hợp Firebase Cloud Messaging.
-
-Mục tiêu thứ năm là kiểm thử đầu cuối toàn bộ vòng đời thiết bị trên môi trường giả lập, đánh giá khả năng hoạt động và chỉ ra các hạn chế còn tồn tại cùng định hướng phát triển trong tương lai.
+Một là khảo sát các kiến trúc MDM thương mại và bộ dịch vụ serverless của AWS (Lambda, AppSync, SQS, Cognito, RDS) để chọn hướng triển khai vừa sức với phạm vi và thời lượng của đồ án. Hai là phân tích bài toán quản lý vòng đời thiết bị trong hai nghiệp vụ quản lý kho và cho thuê/trả góp, rồi trừu tượng hóa thành sáu trạng thái cùng mười hành động vận hành. Ba là thiết kế phần backend thành năm dịch vụ Lambda độc lập (resolver, processor, enroll, checkin và applier) liên lạc qua hai hàng đợi Amazon SQS; điểm mấu chốt là cơ chế chống tranh chấp ở tầng cơ sở dữ liệu, trong đó mỗi thiết bị tại một thời điểm chỉ chấp nhận một hành động qua trường `assigned_action_id`, và toàn bộ việc ghi chuyển trạng thái được dồn về một dịch vụ duy nhất là applier. Bốn là hiện thực trọn vẹn ba thành phần phần mềm: Web Admin Console (React, Apollo), backend serverless (Lambda, AppSync, RDS PostgreSQL) và ứng dụng Android DPC (Kotlin, Jetpack Compose, tích hợp Firebase Cloud Messaging). Năm là kiểm thử đầu cuối toàn bộ vòng đời thiết bị trên môi trường giả lập, từ đó đánh giá khả năng vận hành và chỉ ra những hạn chế cùng hướng phát triển.
 
 ### 1.2.2 Phạm vi nghiên cứu
 
-Đề tài tập trung vào các vấn đề kỹ thuật liên quan đến việc xây dựng một hệ thống MDM phục vụ doanh nghiệp. Nội dung chủ yếu xoay quanh cơ chế quản lý thiết bị ở mức hệ điều hành trên Android, cách triển khai kiến trúc serverless trên AWS và phương thức giao tiếp giữa máy chủ với thiết bị di động.
+Đề tài tập trung vào ba mảng kỹ thuật: cơ chế quản trị thiết bị ở mức hệ điều hành trên Android, cách dựng kiến trúc serverless trên AWS, và phương thức giao tiếp giữa máy chủ với thiết bị.
 
-Về phía thiết bị, hệ thống được xây dựng cho thiết bị Android từ phiên bản API 28 trở lên, tương ứng Android 9. Thiết bị hoạt động dưới chế độ Device Owner để cho phép ứng dụng có quyền quản trị ở mức hệ thống. Việc cấu hình Device Owner trong môi trường phát triển và demo được thực hiện thông qua lệnh ADB nhằm thuận tiện cho thử nghiệm. Trong quá trình kiểm thử, hệ thống được chạy trên môi trường Android giả lập sử dụng thiết bị Pixel 6 với phiên bản AOSP API 33.
+Phía thiết bị, hệ thống nhắm tới Android từ API 28 (Android 9) trở lên, chạy dưới chế độ Device Owner để có quyền quản trị mức hệ thống. Trong môi trường phát triển và demo, Device Owner được thiết lập bằng lệnh ADB cho tiện thử nghiệm; toàn bộ kiểm thử thực hiện trên máy ảo Pixel 6 bản AOSP API 33. Về nghiệp vụ, vòng đời thiết bị được mô hình hóa thành sáu trạng thái (IDLE, REGISTERED, ENROLLED, ACTIVE, LOCKED, RELEASED) với mười hành động tương ứng, bao trùm các thao tác nạp máy, đăng ký, enroll, kích hoạt, khóa, mở khóa, gửi thông báo và thu hồi.
 
-Về vòng đời thiết bị, hệ thống hỗ trợ sáu trạng thái gồm IDLE, REGISTERED, ENROLLED, ACTIVE, LOCKED và RELEASED, cùng mười hành động vận hành tương ứng. Các hành động bao gồm nạp thiết bị, đăng ký, enroll, kích hoạt, khóa, mở khóa, gửi thông báo và gỡ thiết bị khỏi quy trình quản lý.
+Phía hạ tầng, backend chạy trên Lambda, AppSync, SQS, RDS, Cognito, S3 và API Gateway tại vùng ap-southeast-1, với cơ sở dữ liệu PostgreSQL 15 trên RDS. Có một khác biệt được giữ lại một cách có chủ đích giữa thiết kế mục tiêu và cấu hình demo: thiết kế hướng tới đặt cơ sở dữ liệu trong subnet riêng tư truy cập qua bastion, còn bản demo để ở subnet công khai cho thuận tiện phát triển; chi tiết được làm rõ ở phần đặc tả yêu cầu.
 
-Về hạ tầng, phần backend được triển khai trên các dịch vụ của AWS gồm Lambda, AppSync, SQS, RDS, Cognito, S3 và API Gateway, tại vùng ap-southeast-1. Cơ sở dữ liệu là PostgreSQL 15 trên RDS. Cần lưu ý một chênh lệch có chủ đích giữa thiết kế mục tiêu và cấu hình demo: thiết kế mục tiêu đặt cơ sở dữ liệu trong subnet riêng tư và truy cập qua bastion, trong khi cấu hình demo để cơ sở dữ liệu ở subnet công khai nhằm thuận tiện cho phát triển.
-
-Bên cạnh những nội dung đã triển khai, đề tài giới hạn một số tính năng nâng cao để phù hợp với thời gian và phạm vi của đồ án. Cụ thể, hệ thống hiện chưa hỗ trợ mô hình đa tổ chức cho nhiều doanh nghiệp cùng lúc, chưa tích hợp quy trình CI/CD tự động và chưa xây dựng bộ kiểm thử đầu cuối tự động, mà chỉ có một script kiểm thử vòng đời chạy với hệ thống đã triển khai. Đề tài cũng chưa mở rộng sang nền tảng iOS và chưa hỗ trợ các chức năng quản trị nâng cao như cấu hình VPN hay Wi-Fi profile. Giới hạn tần suất cho dịch vụ checkin được xác định là một yêu cầu bảo mật cần thiết nhưng được hoãn sang sau MVP. Các giới hạn này được trình bày chi tiết hơn trong phần đặc tả yêu cầu tại trang [Đặc tả yêu cầu hệ thống](Requirements-Specification).
+Một số tính năng nâng cao được chủ động gác lại cho phù hợp thời lượng đồ án: hệ thống chưa hỗ trợ đa tổ chức, chưa có CI/CD tự động, chưa xây bộ kiểm thử đầu cuối tự động (chỉ có một script kiểm thử vòng đời chạy với hệ thống đã triển khai), chưa mở rộng sang iOS và chưa làm các cấu hình quản trị như VPN hay Wi-Fi profile. Giới hạn tần suất cho dịch vụ checkin được nhìn nhận là một yêu cầu bảo mật cần thiết nhưng được hoãn sang sau MVP.
 
 ### 1.2.3 Đối tượng nghiên cứu
 
-Đối tượng nghiên cứu của đề tài gồm ba nhóm. Nhóm thứ nhất là thiết bị Android hoạt động ở chế độ Device Owner trong vai trò đối tượng được quản lý, cùng ứng dụng Device Policy Controller chạy trên thiết bị đó. Nhóm thứ hai là hệ thống backend serverless và Web Admin Console đóng vai trò trung tâm điều phối và quản trị. Nhóm thứ ba là mô hình nghiệp vụ quản lý vòng đời thiết bị, được trừu tượng hóa thành một máy trạng thái với các trạng thái, hành động và quy tắc chuyển trạng thái, cùng cơ chế ghi nhận lịch sử qua bảng milestones.
+Đối tượng nghiên cứu trải trên ba lớp. Lớp thiết bị gồm máy Android chạy chế độ Device Owner cùng ứng dụng DPC trên đó, chính là đối tượng được quản lý. Lớp điều phối là backend serverless và Web Admin Console, đóng vai trò trung tâm ra lệnh và giám sát. Lớp nghiệp vụ là mô hình quản lý vòng đời thiết bị, được trừu tượng hóa thành một máy trạng thái với các quy tắc chuyển trạng thái và một bảng `milestones` ghi lại toàn bộ lịch sử.
 
 ### 1.2.4 Phương pháp nghiên cứu áp dụng
 
-Đề tài kết hợp nhiều phương pháp nghiên cứu khác nhau trong từng giai đoạn triển khai hệ thống.
+Mỗi giai đoạn của đề tài gắn với một phương pháp phù hợp. Giai đoạn đầu thiên về nghiên cứu tài liệu: đọc tài liệu chính thức của AWS, Android Developers và Firebase, tham khảo một số công bố khoa học về an toàn Android và kiến trúc serverless, đồng thời khảo sát các nền tảng MDM thương mại để chốt những chức năng cốt lõi.
 
-Trước hết, phương pháp nghiên cứu tài liệu được sử dụng để tìm hiểu các kiến trúc MDM hiện có, tài liệu chính thức từ AWS, Android Developers và Firebase, cùng một số công bố khoa học liên quan đến an toàn Android và kiến trúc serverless. Việc khảo sát các nền tảng MDM thương mại cũng giúp xác định những chức năng cốt lõi cần có trong hệ thống.
+Sang giai đoạn phân tích và thiết kế, đề tài dùng các mô hình UML quen thuộc (sơ đồ use case, sơ đồ tuần tự, sơ đồ máy trạng thái) cùng sơ đồ thực thể quan hệ cho cơ sở dữ liệu, và áp dụng kỹ thuật MoSCoW để giữ phạm vi MVP khỏi phình ra ngoài kế hoạch.
 
-Tiếp theo, đề tài tiến hành phân tích và thiết kế hệ thống bằng các mô hình UML như sơ đồ use case, sơ đồ tuần tự và sơ đồ máy trạng thái, đồng thời dùng sơ đồ thực thể quan hệ để thiết kế cơ sở dữ liệu. Kỹ thuật MoSCoW được áp dụng để xác định phạm vi sản phẩm khả dụng tối thiểu và tránh mở rộng quá nhiều chức năng ngoài kế hoạch ban đầu.
-
-Khi triển khai thực tế, phương pháp thực nghiệm được sử dụng để đánh giá hoạt động của hệ thống trên môi trường AWS. Nhiều kịch bản vòng đời thiết bị được chạy thử trên máy ảo Android nhằm kiểm tra độ ổn định của luồng xử lý, độ trễ gửi lệnh và khả năng phục hồi sau khi mất kết nối mạng. Trong giai đoạn phát triển backend, công cụ Postman được dùng để mô phỏng và kiểm thử API trước khi hoàn thiện ứng dụng Android.
-
-Cuối cùng, đề tài tham khảo ý kiến của giảng viên hướng dẫn trong quá trình triển khai, đồng thời đối chiếu với các tài liệu kỹ thuật của cộng đồng phát triển Android, AWS và Firebase để điều chỉnh thiết kế khi cần thiết.
+Khi bước vào hiện thực, phương pháp thực nghiệm giữ vai trò chính. Hệ thống được chạy thử trên AWS qua nhiều kịch bản vòng đời khác nhau trên máy ảo Android, nhằm kiểm tra độ ổn định của luồng xử lý, độ trễ gửi lệnh và khả năng phục hồi sau khi mất mạng; ở giai đoạn dựng backend, Postman được dùng để mô phỏng và kiểm thử API trước khi ghép với ứng dụng Android. Xuyên suốt quá trình, đề tài bám sát góp ý của giảng viên hướng dẫn và tài liệu kỹ thuật của cộng đồng Android, AWS, Firebase để điều chỉnh thiết kế khi cần.
 
 ## 1.3 Cấu trúc báo cáo
 
-Báo cáo được tổ chức thành ba chương cùng phần kết luận.
+Báo cáo gồm năm chương.
 
-Chương 1 trình bày tổng quan về đề tài, bao gồm bối cảnh và thực trạng quản lý thiết bị di động, vấn đề và thách thức đặt ra, khảo sát các giải pháp MDM hiện có, cùng mục tiêu, phạm vi, đối tượng và phương pháp nghiên cứu.
+Chương 1 phác họa bức tranh chung: bối cảnh trả góp thiết bị, các thách thức kỹ thuật, kết quả khảo sát những giải pháp MDM hiện có, cùng mục tiêu, phạm vi, đối tượng và phương pháp nghiên cứu.
 
-Chương 2 trình bày cơ sở lý thuyết và nội dung xây dựng hệ thống. Phần cơ sở lý thuyết giới thiệu các nền tảng công nghệ được sử dụng gồm Android Device Policy Controller và chế độ Device Owner, kiến trúc serverless trên AWS, mô hình truyền lệnh push kết hợp pull với Firebase Cloud Messaging, GraphQL và AWS AppSync, PostgreSQL, cùng các công nghệ phía giao diện và phía thiết bị. Phần xây dựng hệ thống trình bày quá trình phân tích yêu cầu, thiết kế kiến trúc tổng thể, thiết kế cơ sở dữ liệu và máy trạng thái, thiết kế API và giao diện, quá trình triển khai theo bốn giai đoạn và công tác kiểm thử.
+Chương 2 trình bày cơ sở lý thuyết và công nghệ nền tảng: Android Device Policy Controller và chế độ Device Owner, kiến trúc serverless trên AWS Lambda, GraphQL với AWS AppSync, hàng đợi Amazon SQS, mô hình truyền lệnh push kết hợp pull qua Firebase Cloud Messaging, cơ sở dữ liệu PostgreSQL, cùng các công nghệ phía giao diện (React) và phía thiết bị (Kotlin, Jetpack Compose).
 
-Chương 3 trình bày kết quả đạt được và đánh giá, gồm mô tả sản phẩm phần mềm hoàn chỉnh, kết quả kiểm thử và đánh giá hiệu năng, so sánh với mục tiêu ban đầu, các hạn chế và bài học kinh nghiệm, cùng định hướng phát triển trong tương lai.
+Chương 3 đi vào phân tích và thiết kế: phân tích yêu cầu (use case, yêu cầu chức năng và phi chức năng, ưu tiên hóa MoSCoW), thiết kế kiến trúc tổng thể năm dịch vụ, thiết kế cơ sở dữ liệu và máy trạng thái, thiết kế API cùng các luồng xử lý, và thiết kế giao diện Web Admin Console.
 
-Phần kết luận tóm tắt những kết quả chính của đề tài và nêu các hướng mở rộng tiếp theo.
+Chương 4 mô tả quá trình hiện thực theo bốn giai đoạn (hạ tầng, backend, ứng dụng Android và Web Admin Console), kèm công tác kiểm thử đầu cuối và đo lường hiệu năng.
+
+Chương 5 tổng kết kết quả đạt được so với mục tiêu ban đầu, nhìn lại các hạn chế cùng bài học rút ra, và đề xuất hướng phát triển tiếp theo.
