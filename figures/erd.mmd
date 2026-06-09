@@ -1,0 +1,83 @@
+%% Fluxion MDM - Entity Relationship Diagram (9 tables)
+%% Generated from scripts/db/migrations/versions/0001_init_schema.py
+erDiagram
+    services ||--o{ states : "service_id"
+    services ||--o{ actions : "service_id"
+    services ||--o{ message_templates : "service_id"
+    services ||--o{ devices : "service_id"
+    states ||--o{ actions : "from_state_id / target_state_id"
+    message_templates |o--o{ actions : "default_template_id"
+    tacs ||--o{ devices : "tac_id"
+    states ||--o{ devices : "current_state_id"
+    actions |o--o{ devices : "assigned_action_id"
+    devices ||--o{ milestones : "device_id"
+    actions ||--o{ milestones : "action_id"
+    states |o--o{ milestones : "from_state_id / to_state_id"
+    message_templates |o--o{ milestones : "template_id"
+    users |o--o{ milestones : "requested_by_id"
+    users ||--o{ device_uploads : "uploaded_by"
+
+    services {
+        uuid id PK
+        text type UK
+        text name
+    }
+    states {
+        uuid id PK
+        text type UK
+        uuid service_id FK
+        text name
+    }
+    message_templates {
+        uuid id PK
+        uuid service_id FK
+        text title
+        text type "POPUP | FULLSCREEN"
+    }
+    actions {
+        uuid id PK
+        text type UK
+        uuid service_id FK
+        uuid from_state_id FK
+        uuid target_state_id FK
+        text actor "OPERATOR | SYSTEM"
+        bool template_required
+    }
+    tacs {
+        uuid id PK
+        char tac UK "8 digits"
+        text manufacturer
+        text model
+    }
+    users {
+        uuid id PK
+        text cognito_sub UK
+        text email UK
+    }
+    devices {
+        uuid id PK
+        char imei UK "15 digits"
+        uuid tac_id FK
+        uuid service_id FK
+        uuid current_state_id FK
+        uuid assigned_action_id FK "single-flight lock"
+        text api_key_hash "SHA-256"
+        jsonb info
+    }
+    milestones {
+        uuid id PK
+        uuid device_id FK
+        uuid action_id FK
+        text event_type "REQUESTED | APPLIED | FAILED"
+        uuid from_state_id FK
+        uuid to_state_id FK
+        uuid requested_by_id FK
+        jsonb payload
+    }
+    device_uploads {
+        uuid id PK
+        text source "SINGLE | BATCH"
+        text status "PROCESSING | COMPLETED"
+        uuid uploaded_by FK
+        jsonb result
+    }
