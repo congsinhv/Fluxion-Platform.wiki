@@ -35,7 +35,7 @@ Các trang dưới đây tóm tắt nền tảng công nghệ mà hệ thống s
 
 | Trang | Nội dung | Phục vụ mục báo cáo |
 |---|---|---|
-| [Đặc tả yêu cầu hệ thống](Requirements-Specification) | Yêu cầu chức năng, phi chức năng, MoSCoW, rút từ codebase đã build | Phân tích yêu cầu (2.2.1) và Phạm vi |
+| [Đặc tả yêu cầu hệ thống](Requirements-Specification) | Yêu cầu chức năng, phi chức năng, MoSCoW, rút từ codebase đã build | Phân tích yêu cầu (3.1) và Phạm vi |
 
 ## Bản thảo báo cáo
 

@@ -14,7 +14,7 @@ Bài báo trình bày một bộ chỉ phân loại (taxonomy) toàn diện cho 
 
 ## Liên hệ với đề tài Fluxion
 
-Hệ thống MDM Fluxion sử dụng ba Lambda tối ưu hóa (resolver, processor, checkin) để xử lý hành động trên thiết bị DPC. Yêu cầu phi chức năng quan trọng là độ trễ gửi lệnh via FCM và nhận ack từ thiết bị phải không quá 3 giây (ví dụ: activate, lock, unlock). Cold start latency trực tiếp ảnh hưởng đến SLA này. Báo cáo Golec et al. cung cấp khung phân loại để đánh giá tác động cold start trên pipeline Fluxion. Cụ thể, hệ thống áp dụng các kỹ thuật giảm thiểu: (a) Provisioned Concurrency trên resolver Lambda để đảm bảo luôn sẵn sàng xử lý yêu cầu GraphQL từ frontend, (b) tối ưu code khởi tạo toàn cục trong handler.py mỗi Lambda (tránh tải thư viện nặng như boto3 ngay lúc import), và (c) cấp phát đủ memory (>512 MB) để giảm thời gian khởi tạo. Bộ chỉ phân loại từ Golec et al. cho phép định lượng tác động của từng kỹ thuật này trên độ trễ end-to-end khi bàn luận hiệu năng (Chương 3) và so sánh với các kiến trúc thay thế (serverful, container-based).
+Hệ thống MDM Fluxion sử dụng năm Lambda (resolver, processor, enroll, checkin, applier) để xử lý hành động trên thiết bị DPC. Yêu cầu phi chức năng quan trọng là độ trễ gửi lệnh via FCM và nhận ack từ thiết bị phải không quá 3 giây (ví dụ: activate, lock, unlock). Cold start latency trực tiếp ảnh hưởng đến SLA này. Báo cáo Golec et al. cung cấp khung phân loại để đánh giá tác động cold start trên pipeline Fluxion. Cụ thể, hệ thống áp dụng các kỹ thuật giảm thiểu: (a) Provisioned Concurrency trên resolver Lambda để đảm bảo luôn sẵn sàng xử lý yêu cầu GraphQL từ frontend, (b) tối ưu code khởi tạo toàn cục trong handler.py mỗi Lambda (tránh tải thư viện nặng như boto3 ngay lúc import), và (c) cấp phát đủ memory (>512 MB) để giảm thời gian khởi tạo. Bộ chỉ phân loại từ Golec et al. cho phép định lượng tác động của từng kỹ thuật này trên độ trễ end-to-end khi bàn luận hiệu năng (Chương 4) và so sánh với các kiến trúc thay thế (serverful, container-based).
 
 
 ## Vị trí trong báo cáo
@@ -23,7 +23,7 @@ Bài báo này được trích dẫn ở hai vị trí chính trong đồ án:
 
 1. **Chương 2: Cơ sở lý thuyết, mục Serverless Computing.** Dùng để giải thích khái niệm cold start, phân loại các kỹ thuật giảm thiểu, và luận giải tại sao lựa chọn Provisioned Concurrency và tối ưu code là cần thiết cho Fluxion.
 
-2. **Chương 3: Đánh giá hiệu năng và QoS.** Áp dụng bộ chỉ phân loại để phân tích kết quả đo lường độ trễ P99 của resolver Lambda dưới tải, so sánh trường hợp có/không Provisioned Concurrency, và lập luận tác động đối với SLA gửi lệnh <= 3 giây.
+2. **Chương 4: Đánh giá hiệu năng và QoS.** Áp dụng bộ chỉ phân loại để phân tích kết quả đo lường độ trễ P99 của resolver Lambda dưới tải, so sánh trường hợp có/không Provisioned Concurrency, và lập luận tác động đối với SLA gửi lệnh <= 3 giây.
 
 
 ## BibTeX

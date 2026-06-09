@@ -30,7 +30,7 @@ Các tối ưu hóa này trực tiếp ảnh hưởng tới non-functional requi
 
 - **Chương 2 (Serverless Computing):** Tham chiếu khi thảo luận về cold start latency và library initialization overhead trong serverless architecture, và các kỹ thuật optimization.
 
-- **Chương 3 (Performance & Non-functional Requirements):** Sử dụng khi phân tích và đề xuất kỹ thuật cải thiện latency của các Lambda service, đặc biệt trong context xử lý action processor và device checkin.
+- **Chương 4 (Hiệu năng và kiểm thử):** Sử dụng khi phân tích và đề xuất kỹ thuật cải thiện latency của các Lambda service, đặc biệt trong context xử lý action processor và device checkin.
 
 ## BibTeX
 

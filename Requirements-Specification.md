@@ -1,6 +1,6 @@
 # Đặc tả yêu cầu hệ thống
 
-Tài liệu đặc tả yêu cầu cho hệ thống Fluxion, được rút ra từ đề cương và đối chiếu trực tiếp với mã nguồn đã hiện thực để bảo đảm đặc tả khớp với sản phẩm. Nội dung này phục vụ mục Phân tích yêu cầu của báo cáo (mục 2.2.1) và làm cơ sở cho phần xác định phạm vi.
+Tài liệu đặc tả yêu cầu cho hệ thống Fluxion, được rút ra từ đề cương và đối chiếu trực tiếp với mã nguồn đã hiện thực để bảo đảm đặc tả khớp với sản phẩm. Nội dung này phục vụ mục Phân tích yêu cầu của báo cáo (mục 3.1) và làm cơ sở cho phần xác định phạm vi.
 
 ## 1. Tác nhân và phạm vi
 

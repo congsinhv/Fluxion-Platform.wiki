@@ -1,6 +1,6 @@
 # Kiến trúc hệ thống và sơ đồ thiết kế
 
-Trang này mô tả kiến trúc tổng thể của hệ thống Fluxion và tập hợp chín sơ đồ thiết kế phục vụ Chương 2 của báo cáo, gồm kiến trúc tổng thể, use case, máy trạng thái và sáu sơ đồ tuần tự (thêm TAC, nạp thiết bị, register, enroll, lock/unlock, checkin). Các sơ đồ được viết bằng Mermaid và hiển thị trực tiếp trên GitHub wiki. Bản xuất PNG và SVG độ phân giải cao cho báo cáo được lưu trong thư mục `figures/` của wiki repo.
+Trang này mô tả kiến trúc tổng thể của hệ thống Fluxion và tập hợp chín sơ đồ thiết kế phục vụ Chương 3 của báo cáo, gồm kiến trúc tổng thể, use case, máy trạng thái và sáu sơ đồ tuần tự (thêm TAC, nạp thiết bị, register, enroll, lock/unlock, checkin). Các sơ đồ được viết bằng Mermaid và hiển thị trực tiếp trên GitHub wiki. Bản xuất PNG và SVG độ phân giải cao cho báo cáo được lưu trong thư mục `figures/` của wiki repo.
 
 ## 1. Kiến trúc tổng thể
 
