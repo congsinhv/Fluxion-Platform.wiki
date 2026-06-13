@@ -30,6 +30,7 @@ Bản thảo báo cáo
 - [Chương 1: Tổng quan](Chuong-1-Tong-quan)
 - [Chương 2: Cơ sở lý thuyết](Chuong-2-Co-so-ly-thuyet)
 - [Chương 3: Phân tích và thiết kế](Chuong-3-Phan-tich-va-thiet-ke)
+- [Chương 4: Hiện thực và kiểm thử](Chuong-4-Hien-thuc-va-kiem-thu)
 
 Thiết kế kiến trúc
 
