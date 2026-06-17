@@ -32,6 +32,7 @@ Bản thảo báo cáo
 - [Chương 3: Phân tích và thiết kế](Chuong-3-Phan-tich-va-thiet-ke)
 - [Chương 4: Hiện thực và kiểm thử](Chuong-4-Hien-thuc-va-kiem-thu)
 - [Chương 4: Hiện thực và kiểm thử (v2)](Chuong-4-Hien-thuc-va-kiem-thu-v2)
+- [Chương 5: Kết luận và hướng phát triển](Chuong-5-Ket-luan-va-huong-phat-trien)
 
 Thiết kế kiến trúc
 
