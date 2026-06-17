@@ -35,7 +35,21 @@ Ba ràng buộc còn lại gắn với độ tin cậy ở phía sau. Mọi thao
 
 Scalefusion có giá khởi điểm thấp, hỗ trợ Device Owner đầy đủ và cho phép triển khai tại chỗ, nhưng bảng giá chi tiết lại không công khai trọn vẹn và không có tài liệu về chức năng khóa theo trả góp [8]. Hexnode minh bạch hơn về giá và hỗ trợ nhiều cách provisioning, song khả năng triển khai tại chỗ vẫn đang hoàn thiện và cũng bỏ ngỏ tính năng khóa theo hợp đồng [9]. Esper đi theo hướng tự động hóa kiểu DevOps cho các đội thiết bị AOSP chuyên dụng; giá công khai nhưng đòi số lượng thiết bị tối thiểu và kiến trúc thuần đám mây của nó khó uốn theo những kịch bản riêng [10]. Android Management API của Google không nằm trong nhóm so sánh trực tiếp mà chỉ được dùng làm mô hình tham chiếu cho cơ chế DPC [11], bởi đề tài chọn tự xây ứng dụng DPC thay vì phụ thuộc dịch vụ này.
 
-Điểm chung rút ra khá rõ: không nền tảng nào trong số được khảo sát công khai chức năng khóa thiết bị theo hợp đồng trả góp, và tất cả đều buộc người dùng vào mức phụ thuộc nhà cung cấp cao cùng chi phí theo đầu thiết bị. Khoảng trống đó chính là lý do đề tài hướng tới một giải pháp chuyên biệt, chi phí thấp và dễ tùy biến cho riêng bài toán quản lý kho và trả góp. Bảng 1.1 tổng hợp chi tiết so sánh ba nền tảng.
+Điểm chung rút ra khá rõ: không nền tảng nào trong số được khảo sát công khai chức năng khóa thiết bị theo hợp đồng trả góp, và tất cả đều buộc người dùng vào mức phụ thuộc nhà cung cấp cao cùng chi phí theo đầu thiết bị. Khoảng trống đó chính là lý do đề tài hướng tới một giải pháp chuyên biệt, chi phí thấp và dễ tùy biến cho riêng bài toán quản lý kho và trả góp. Bảng 1.1 tổng hợp so sánh ba nền tảng theo các tiêu chí cốt lõi của bài toán.
+
+**Bảng 1.1. So sánh ba nền tảng MDM thương mại theo các tiêu chí cốt lõi**
+
+| Tiêu chí | Scalefusion | Hexnode | Esper |
+|---|---|---|---|
+| Kiểu triển khai | Cloud và tại chỗ | Cloud; tại chỗ đang phát triển | Cloud; private cloud bổ sung |
+| Chế độ Device Owner | Có, đầy đủ | Có, đầy đủ | Có (cho AOSP fleet) |
+| Kiosk (Lock Task) | Có, đơn và đa ứng dụng | Có, đơn và đa ứng dụng | Có, thay đổi từ xa |
+| Khóa và mở khóa từ xa | Có | Có | Có, mức độ tùy theo gói |
+| Hỗ trợ khóa theo trả góp (EMI) | Không công khai | Không công khai | Không công khai |
+| Chi phí mỗi thiết bị mỗi tháng | Khoảng 2 đến 6 USD | Khoảng 1 đến 5 USD | Khoảng 2 đến 6 USD |
+| Công khai bảng giá | Không, cần liên hệ | Có | Có, tối thiểu 25 thiết bị |
+| Tự vận hành tại chỗ | Có sẵn | Đang phát triển, chưa phát hành chính thức | Chỉ qua private cloud trả phí |
+| Mức phụ thuộc nhà cung cấp | Cao | Cao | Cao |
 
 ## 1.2 Mục tiêu, phạm vi, đối tượng và phương pháp nghiên cứu
 
